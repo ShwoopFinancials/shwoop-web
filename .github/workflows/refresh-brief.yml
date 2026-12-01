@@ -1,0 +1,44 @@
+# Refreshes docs/data/brief.json every day around 6am Central from official sources (Fed, BLS, BEA).
+# It commits ONLY that one data file to main. It never changes code. If the sources look broken the script
+# refuses to write, the job fails, and the page keeps showing the last good data (then a stale-data banner after 36h).
+# GitHub cron is UTC only with no daylight saving, so we schedule 11:00 and 12:00 UTC and let the gate step
+# run only the one that lands at 6am Central.
+name: refresh-brief
+on:
+  schedule:
+    - cron: '0 11 * * *'
+    - cron: '0 12 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: refresh-brief
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: gate (only the run that is 6am Central)
+        id: gate
+        run: |
+          H=$(TZ=America/Chicago date +%H)
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$H" = "06" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2 (pinned to an exact commit)
+        if: steps.gate.outputs.go == 'true'
+      - name: fetch official data
+        if: steps.gate.outputs.go == 'true'
+        env:
+          BRIEF_OUT_DIR: docs/data
+        run: node scripts/fetch-official.js
+      - name: sanity check before publishing
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          node -e "const d=require('./docs/data/brief.json');const age=Date.now()-Date.parse(d.generatedAt);if(d.source!=='official'||!Array.isArray(d.events)||d.events.length<5||!(age>=0&&age<6e5)){console.error('sanity check failed');process.exit(1)}console.log('ok',d.events.length,'events')"
+      - name: commit the data file only
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          git add docs/data/brief.json
+          if git diff --cached --quiet; then echo "unchanged"; exit 0; fi
+          git config user.name "shwoop-bot"
+          git config user.email "shwoop@shwoop.live"
+          git commit -m "Refresh brief data $(TZ=America/Chicago date +%F)"
+          git push origin HEAD:main
