@@ -4,9 +4,9 @@
   'use strict';
   var TZ='America/Chicago', STALE_MS=36*3600*1000;
   var SAMPLE=[
-    {time:'7:30',title:'Initial Jobless Claims',impact:'Medium',forecast:'224K',previous:'219K'},
-    {time:'9:00',title:'Fed speaker',impact:'Medium',forecast:'n/a',previous:'n/a'},
-    {time:'13:30',title:'Nonfarm Payrolls',impact:'High',forecast:'+180K',previous:'+150K'}];
+    {time:'7:30',title:'Initial Jobless Claims',impact:'Medium',previous:'219K'},
+    {time:'7:30',title:'Nonfarm Payrolls',impact:'High',previous:'+150K'},
+    {time:'9:00',title:'Fed speaker',impact:'Medium',previous:'n/a'}];
   var SRC='Sources: Federal Reserve Board, U.S. Bureau of Labor Statistics (BLS) and U.S. Bureau of Economic Analysis (BEA); jobless-claims timing follows the U.S. Department of Labor weekly schedule. Shwoop is not affiliated with, and is not endorsed by, any of these agencies. Always confirm times with the source.';
   function $(id){return document.getElementById(id);}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
@@ -39,10 +39,10 @@
 
   function renderHome(d){
     var box=$('home-events');if(!box)return;box.textContent='';
-    var l=$('home-label');if(l)l.textContent="TODAY'S BRIEF \u00b7 SAMPLE DATA";
+    var l=$('home-label');if(l)l.textContent='EXAMPLE BRIEF \u00b7 SAMPLE DATA \u00b7 CENTRAL TIME';
     d.events.forEach(function(e){
       var r=el('div','ev');r.appendChild(el('span','t',e.time));
-      var m=el('div',null,e.title);m.appendChild(el('small',null,'Forecast '+e.forecast+' \u00b7 Prev '+e.previous));r.appendChild(m);r.appendChild(impactTag(e.impact));box.appendChild(r);
+      var m=el('div',null,e.title);m.appendChild(el('small',null,'Prev '+e.previous));r.appendChild(m);r.appendChild(impactTag(e.impact));box.appendChild(r);
     });
   }
 
@@ -72,7 +72,7 @@
     var w=$('watch-list');w.textContent='';
     var top=(hi.length?hi:d.events.filter(function(e){return e.impact==='Medium';})).slice(0,3);
     top.forEach(function(e){var b=el('div','watch');b.appendChild(el('b',null,e.time+' \u00b7 '+e.title));
-      b.appendChild(el('span',null,'Scheduled release. Previous: '+e.previous+'. A number far from expectations can move prices quickly.'));w.appendChild(b);});
+      b.appendChild(el('span',null,e.previous==='n/a'?'Scheduled event. What is said or decided can move prices; reactions are not guaranteed.':'Scheduled release. Previous: '+e.previous+'. A number far from expectations can move prices quickly.'));w.appendChild(b);});
     if(!top.length)w.appendChild(el('div','empty','Nothing flagged as high or medium impact today.'));
     var cal=$('cal-rows');cal.textContent='';
     if(!d.events.length)cal.appendChild(el('div','empty','No US events on the calendar today.'));
@@ -92,8 +92,5 @@
     }
   }
 
-  load().then(function(d){
-    renderHome(d);if($('cal-rows'))renderBrief(d);
-    window.SHWOOP_CALENDAR=(d.events||[]).slice(0,12).map(function(e){return (e.time+' '+e.title+' ('+e.impact+')').slice(0,90);});
-  });
+  load().then(function(d){renderHome(d);if($('cal-rows'))renderBrief(d);});
 })();

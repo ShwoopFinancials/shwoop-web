@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy — Shwoop</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://shwoop-ask.shwoopwaitlist.workers.dev; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy — Shwoop</title>
 <meta name="description" content="Plain-language privacy notice for Shwoop: the interest list, the Ask Shwoop chat, no accounts, no ads or tracking."><meta name="theme-color" content="#f7f7f4">
 <link rel="canonical" href="https://shwoop.live/privacy.html">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -9,22 +9,23 @@
 <nav class="navlinks" aria-label="Main"><a href="brief.html">The brief</a><a href="about.html">About</a><a href="index.html">Home</a><a class="btn" href="https://www.linkedin.com/company/shwoop-financials" target="_blank" rel="noopener">Get in touch<span class="vh"> (LinkedIn, opens in a new tab)</span> ↗</a></nav></header>
 <main id="main" class="wrap prose"><span class="eyebrow"><i class="dot"></i>Privacy</span><h1>Privacy notice</h1>
 <p class="updated">Draft. Last updated December 1, 2026. This is a plain-language draft that has not been reviewed by a lawyer.</p>
-<p>Short version: Shwoop has no accounts, no ads and no tracking scripts. Information leaves your browser for Shwoop's own services only if you join the interest list (your email) or, once the live assistant is switched on, ask Ask Shwoop a question.</p>
+<p>Short version: Shwoop has no accounts, no ads and no tracking scripts. Information leaves your browser for Shwoop's own services only if you join the interest list (your email) or ask Ask Shwoop a question.</p>
 <h2>What we do not do</h2>
 <ul><li>No logins or user accounts. Joining the interest list is not an account.</li><li>No advertising and no ad networks.</li><li>No analytics or tracking scripts in the site's code, and no cookies set by the site's own code.</li></ul>
 <h2 id="interest-list">Interest list</h2>
 <p>If you join the interest list on the home page, we store:</p>
-<ul><li>your email address;</li><li>the time you signed up;</li><li>a source tag saying which part of the site the form was on (for example, home);</li><li>a hash of your IP address, salted with the date so it changes daily. It is used only to limit repeated sign-ups (rate limiting), and your raw IP address is not stored.</li></ul>
-<p><strong>Why:</strong> so we can tell you when Shwoop launches. <strong>Where:</strong> the list is stored with Cloudflare, our hosting provider. We do not share or sell it. We will not send marketing email to the list until a confirmation step has been added. <strong>Retention:</strong> we keep your entry until you ask us to remove it or the project ends. To have your address removed, email <a href="mailto:shwoop@shwoop.live">shwoop@shwoop.live</a> and we will delete it.</p>
-<p>Until the sign-up service is switched on, the form shows a message asking you to email us instead, and nothing is sent anywhere.</p>
+<ul><li>your email address;</li><li>the time you signed up;</li><li>a source tag saying which part of the site the form was on (for example, home);</li></ul>
+<p>We do not store your IP address, or anything derived from it, with your email. Separately, to limit repeated sign-ups the sign-up service keeps a daily counter keyed by a hash of your IP address and the date; it is not linked to your email and is deleted the next day. The Ask Shwoop chat sends only your question.</p>
+<p><strong>Why:</strong> so Shwoop can tell you about its launch. <strong>Where:</strong> the list is stored on Cloudflare (a Worker and its D1 database). We do not share or sell it. We will not send marketing email to the list until a confirmation step has been added. <strong>Retention:</strong> we keep your entry until you ask us to remove it or the project ends. To have your address removed, email <a href="mailto:shwoop@shwoop.live">shwoop@shwoop.live</a> and we will delete it.</p>
 <h2>Ask Shwoop chat</h2>
-<p>When the live assistant is switched on and you send a question, your browser sends the question (limited to 300 characters) and a short list of today's calendar events to the Shwoop assistant service, which runs on Cloudflare. The question is processed by an AI model to produce an answer. Please do not type personal or account information into the chat.</p>
-<p>To limit usage, the service counts requests per day. It does this using a hashed value derived from your IP address and the date, and the service code is written so that raw IP addresses are not stored. Whether the service keeps request logs is not something this draft promises either way. Cloudflare, as the host, processes connection data under its own terms and privacy policy, and the hosting provider may keep its own logs.</p>
-<p>While the live assistant is not switched on, or if it cannot be reached, the chat answers from a glossary built into the page and does not send your question anywhere.</p>
+<p>When you send a question, your browser sends only your question (up to 300 characters) to the Shwoop assistant service, which runs on Cloudflare Workers AI. When the live assistant is switched on, an AI model writes the answer. Please do not type personal or account information into the chat. Answers can be wrong. They are education only and never investment advice.</p>
+<p><strong>What Shwoop keeps:</strong> Shwoop's own service does not store or log your question or the answer. It keeps only a daily counter, keyed by a hash of your IP address and the date (not the raw IP address), to enforce daily limits. Counters from earlier days are cleaned up.</p>
+<p><strong>What Cloudflare does:</strong> Cloudflare states that Workers AI does not retain inputs or outputs after the request and does not use customer content to train its models. Cloudflare may keep operational metadata such as timestamps, sizes, counts and the request source, and handles connection data under its own terms and privacy policy.</p>
+<p>If the service cannot be reached, or is switched off, the chat answers from a glossary built into the page.</p>
 <h2>Visiting the site</h2>
-<p>Loading any page sends what every web page request includes (such as your IP address and browser type), which the web host can see and may log.</p>
+<p>The website files are hosted on GitHub Pages. Loading any page sends what every web page request includes (such as your IP address and browser type), which GitHub can see and may log under its own privacy terms. The brief page loads its calendar data from the same host.</p>
 <h2>Links to other sites</h2>
-<p>We link to LinkedIn. That site has its own privacy practices.</p>
+<p>Explainers and notes link to official sources such as the Federal Reserve, the Bureau of Labor Statistics (BLS), the Bureau of Economic Analysis (BEA), the Department of Labor, the Census Bureau and the Treasury, to organisations that publish related data, and to LinkedIn. Those sites have their own privacy practices.</p>
 <h2>Email</h2>
 <p>If you email <a href="mailto:shwoop@shwoop.live">shwoop@shwoop.live</a>, we will see your address and message and will use them only to reply.</p>
 <h2>Changes and questions</h2>

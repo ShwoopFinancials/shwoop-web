@@ -1,5 +1,5 @@
 'use strict';
-// Run: node --test tests/pipeline/   (no network; uses saved fixtures)
+// Run: node --test tests/pipeline/*.test.js   (no network; uses saved fixtures)
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
 const S = require('../../scripts/lib/sources'), C = require('../../scripts/lib/common'), E = require('../../scripts/lib/earnings');
 const fx = n => fs.readFileSync(path.join(__dirname, 'fixtures', n), 'utf8');
@@ -10,9 +10,10 @@ test('zonedToDate handles DST', () => {
 });
 test('impact rules', () => {
   const r = C.rateImpact;
-  ['Nonfarm Payrolls', 'CPI', 'FOMC Meeting', 'GDP (Advance Estimate)', 'PCE / Personal Income and Outlays'].forEach(t => assert.strictEqual(r(t), 'High', t));
-  ['Initial Jobless Claims', 'JOLTS Job Openings', 'ISM Manufacturing PMI', 'Retail Sales', 'Speech - Governor Lisa D. Cook'].forEach(t => assert.strictEqual(r(t), 'Medium', t));
+  ['Nonfarm Payrolls', 'CPI', 'FOMC Meeting', 'FOMC Press Conference', 'GDP (Advance Estimate)', 'PCE / Personal Income and Outlays'].forEach(t => assert.strictEqual(r(t), 'High', t));
+  ['Initial Jobless Claims', 'FOMC Minutes', 'JOLTS Job Openings', 'ISM Manufacturing PMI', 'Retail Sales', 'Speech - Governor Lisa D. Cook'].forEach(t => assert.strictEqual(r(t), 'Medium', t));
   assert.strictEqual(r('Construction Spending'), 'Low');
+  ['Meeting Minutes Review', 'Minutes of a Town Hall'].forEach(t => assert.strictEqual(r(t), 'Low', t)); // bare "minutes" no longer matches
 });
 test('fed parser', () => {
   const ev = S.parseFed(fx('fed.json'));

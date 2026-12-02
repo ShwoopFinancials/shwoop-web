@@ -15,5 +15,11 @@ window.SHWOOP_GLOSSARY=[
   { keys:["vix"], text:"The VIX measures expected stock-market volatility over the next 30 days, based on S&P 500 options. It is often called the fear gauge." },
   { keys:["eps","earnings per share"], text:"EPS (earnings per share) is a company's profit divided by its shares. In an earnings report, markets compare actual EPS to the analyst forecast. Beating or missing it, and the company's guidance, often moves the stock." },
   { keys:["guidance"], text:"Guidance is a company's own forecast for upcoming results. It often matters more than the quarter just reported." },
-  { keys:["consensus","forecast"], text:"The consensus is the average analyst forecast for an economic number or earnings. Markets react to the surprise, meaning the gap between the actual number and the consensus." }
+  { keys:["consensus","forecast"], text:"The consensus is the average analyst forecast for an economic number or earnings. Markets react to the surprise, meaning the gap between the actual number and the consensus." },
+  { keys:["jolts","job openings"], text:"JOLTS (Job Openings and Labor Turnover Survey) counts open jobs, hires and quits across the US. It shows how much demand there is for workers. Fewer openings can point to a cooling labor market." },
+  { keys:["ppi","producer price","producer prices"], text:"PPI (Producer Price Index) measures the prices businesses receive for their goods and services. It is an early read on inflation pressure that can later reach consumer prices." },
+  { keys:["gdp","gross domestic product"], text:"GDP (Gross Domestic Product) is the total value of goods and services the US economy produces. It is the broadest measure of economic growth. It is first published as an advance estimate and then revised." },
+  { keys:["unemployment rate","unemployment"], text:"The unemployment rate is the share of people in the labor force who are looking for work but do not have a job. It is reported with the monthly jobs report." },
+  { keys:["testimony","testifies","testify"], text:"Testimony is when a Fed official answers questions from Congress in a public hearing. Markets listen to the wording for hints about interest-rate thinking." },
+  { keys:["ism"], text:"ISM is the Institute for Supply Management, which publishes monthly PMI surveys of business activity. A reading above 50 means the sector is expanding, below 50 means it is shrinking." }
 ];

@@ -32,6 +32,13 @@
 .xp .xd{font-size:12px;color:var(--muted);margin:12px 0 0}
 .v.na{color:#6e7168}
 
+.cw>.kicker{margin:0 0 8px}.wrap.end{padding-bottom:88px}.btns{display:flex;gap:12px;flex-wrap:wrap}.nf .btns{justify-content:center}.btn-d{background:#3a3f36}
+
+/* brief page */
+.banner{margin:16px 0 0;padding:12px 16px;border-left:4px solid #c0392b;background:#fdecea;border-radius:8px;font-size:14.5px;line-height:1.55}
+.banner[hidden],#brief-body[hidden],#earn-panel[hidden]{display:none}
+.layout .panel+.panel{margin-top:22px}
+
 /* launch additions */
 .building{margin:0 0 20px;padding:10px 14px;border-left:4px solid #f4c928;background:#fffbe6;border-radius:8px;font-size:14.5px;line-height:1.55;max-width:520px}
 #interest .interest{max-width:none;width:100%}

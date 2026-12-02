@@ -1,10 +1,10 @@
 /* Ask Shwoop chat widget. Include assets/config.js and assets/glossary.js first. Education only.
-   Reads today's calendar context from window.SHWOOP_CALENDAR (array of short strings). All text rendered via textContent. */
+   Sends only the question text to the assistant. All text rendered via textContent. */
 (function(){
   'use strict';
   var CFG=window.SHWOOP_CONFIG||{}, ASK_URL=CFG.ASK_URL||'', MAX=300;
   var GLOSS=window.SHWOOP_GLOSSARY||[];
-  var SOON='The live Ask Shwoop assistant is coming soon. This answer is from our built-in glossary.';
+  var SOON=ASK_URL?'The live Ask Shwoop assistant is unavailable right now. This answer is from our built-in glossary.':'The live Ask Shwoop assistant is coming soon. This answer is from our built-in glossary.';
   function lookup(q){
     var s=' '+q.toLowerCase().replace(/[^a-z0-9\- ]/g,' ')+' ',best=null,len=0;
     GLOSS.forEach(function(g){g.keys.forEach(function(k){if(s.indexOf(' '+k+' ')>-1&&k.length>len){best=g;len=k.length;}});});
@@ -32,23 +32,24 @@
   btn.addEventListener('click',function(){fab.classList.contains('open')?close():open();});
   x.addEventListener('click',close);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fab.classList.contains('open'))close();});
-  var ADVICE=/\b(should i|buy|sell|go long|go short|price target|predict|will .* (rise|fall|go up|go down))\b/i;
+  // Checked first, before any glossary or network answer.
+  var ADVICE=/\b(should i|good time to|buy|sell|go (long|short)|(get|be|am i) (long|short)|(long|short) (it|now|the)|price target|predict|will .* (rise|fall|go up|go down))\b/i;
+  var REFUSE='I only explain how markets and events work. I cannot give trade advice or predict where prices will go. Try asking what an event measures.';
   function fallback(q){
-    if(ADVICE.test(q)&&!lookup(q))return 'I only explain how markets and events work. I cannot give trade advice or predict where prices will go. Try asking what an event measures. '+SOON;
     var a=lookup(q);
     if(a)return a+'\n\n'+SOON;
-    return 'I do not have that in my built-in glossary yet. '+SOON+' Try terms like NFP, CPI, hawkish, dot plot, basis points or PMI.';
+    return 'I do not have that in my built-in glossary yet. '+SOON+' Try terms like NFP, CPI, JOLTS, PPI, hawkish, dot plot or basis points.';
   }
   var busy=false;
   async function ask(q){
     q=String(q||'').replace(/\s+/g,' ').trim().slice(0,MAX);
     if(!q||busy)return;
     busy=true;add(q,'me');var wait=add('Thinking\u2026','ai');
-    var ans=null;
-    if(ASK_URL){
+    var ans=ADVICE.test(q)?REFUSE:null;
+    if(!ans&&ASK_URL){
       try{
         var ctrl=new AbortController(),t=setTimeout(function(){ctrl.abort();},15000);
-        var r=await fetch(ASK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,calendar:(window.SHWOOP_CALENDAR||[]).slice(0,12)}),signal:ctrl.signal});
+        var r=await fetch(ASK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q}),signal:ctrl.signal});
         clearTimeout(t);
         if(r.ok){var j=await r.json();if(j&&typeof j.answer==='string'&&j.answer.trim())ans=j.answer.trim().slice(0,1200);}
       }catch(e){ans=null;}

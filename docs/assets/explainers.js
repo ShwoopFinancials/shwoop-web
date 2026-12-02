@@ -37,7 +37,7 @@
   ]
  },
  {
-  "id": "earnings",
+  "id": "hourly-earnings",
   "name": "Average Hourly Earnings",
   "re": "average hourly earnings|avg hourly earnings|hourly earnings",
   "measures": "How much the average hourly pay of US workers rose or fell versus the previous month and the previous year.",
@@ -45,8 +45,8 @@
   "reaction": "A hotter-than-forecast reading has sometimes been read as inflation pressure and pushed rate expectations and yields up. A cooler one can do the opposite.",
   "links": [
    {
-    "t": "BLS: Payroll employment and earnings series",
-    "u": "https://data.bls.gov/timeseries/CES0000000001"
+    "t": "BLS: Average hourly earnings series",
+    "u": "https://data.bls.gov/timeseries/CES0500000003"
    }
   ]
  },
@@ -145,7 +145,7 @@
  {
   "id": "minutes",
   "name": "FOMC Meeting Minutes",
-  "re": "fomc.*minutes|meeting minutes|minutes",
+  "re": "fomc.*minutes|meeting minutes",
   "measures": "A detailed written record of what FOMC members discussed at their last meeting, published about three weeks later.",
   "matters": "It shows how divided the committee was and what risks they discussed, which can shape expectations for future decisions.",
   "reaction": "The decision is already known, so reactions are usually smaller. Markets look for surprises in tone, such as more or less concern about inflation or jobs.",
