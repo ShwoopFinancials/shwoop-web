@@ -1,0 +1,161 @@
+{
+ "_note": "Test fixture in the FRED series/observations response shape. Values are SYNTHETIC test data (not real FRED values); structure and units mirror the real series.",
+ "realtime_start": "2026-12-02",
+ "realtime_end": "2026-12-02",
+ "observation_start": "2024-10-01",
+ "observation_end": "2026-10-01",
+ "units": "lin",
+ "count": 25,
+ "observations": [
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2024-10-01",
+   "value": "158000"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2024-11-01",
+   "value": "158135"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2024-12-01",
+   "value": "158270"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-01-01",
+   "value": "158405"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-02-01",
+   "value": "158480"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-03-01",
+   "value": "158615"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-04-01",
+   "value": "158750"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-05-01",
+   "value": "158885"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-06-01",
+   "value": "158960"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-07-01",
+   "value": "159095"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-08-01",
+   "value": "159230"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-09-01",
+   "value": "159365"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-10-01",
+   "value": "159440"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-11-01",
+   "value": "159575"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2025-12-01",
+   "value": "159710"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-01-01",
+   "value": "159845"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-02-01",
+   "value": "159920"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-03-01",
+   "value": "160055"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-04-01",
+   "value": "160190"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-05-01",
+   "value": "160325"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-06-01",
+   "value": "160400"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-07-01",
+   "value": "160535"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-08-01",
+   "value": "160670"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-09-01",
+   "value": "160805"
+  },
+  {
+   "realtime_start": "2026-12-02",
+   "realtime_end": "2026-12-02",
+   "date": "2026-10-01",
+   "value": "160880"
+  }
+ ]
+}

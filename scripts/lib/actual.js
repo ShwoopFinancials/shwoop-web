@@ -61,6 +61,7 @@ function applyBls(events, json, now) {
 }
 // Release window: automated source, no actual yet, due now or within the last 2 hours.
 const WINDOW_MS = 2 * 3600e3;
-const isDue = (e, now, windowMs = WINDOW_MS) => !!BLS_ACTUAL[e.title] && e.actual == null && Date.parse(e.date) <= now.getTime() && now.getTime() - Date.parse(e.date) <= windowMs;
+// extraTitles: optional { title: anything } of further titles with an automated source (FRED when its key is set).
+const isDue = (e, now, windowMs = WINDOW_MS, extraTitles) => !!(BLS_ACTUAL[e.title] || (extraTitles && extraTitles[e.title])) && e.actual == null && Date.parse(e.date) <= now.getTime() && now.getTime() - Date.parse(e.date) <= windowMs;
 
 module.exports = { BLS_ACTUAL, SERIES_IDS, refMonth, byMonth, resolve, applyBls, isDue, WINDOW_MS };

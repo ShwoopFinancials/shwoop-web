@@ -1,4 +1,4 @@
-# Refreshes docs/data/brief.json (+ data/archive/*, kept OUT of the served site) from official sources (Fed, BLS, BEA, DOL rule) and commits ONLY those data files to main.
+# Refreshes docs/data/brief.json (+ data/archive/*, kept OUT of the served site) from official sources (Fed, BLS, BEA, DOL rule) and commits ONLY those data files (and, on a manual backfill, data/history/*) to main.
 # Two jobs in one workflow, both gated in Central time (GitHub cron is UTC only and ignores DST, so both UTC offsets are scheduled):
 #  DAILY   06:00-09:59 CT, once per Central day: scripts/fetch-official.js (schedule + previous + any actual already out) and the day's archive file.
 #  WINDOW  weekdays 07:00-10:59 CT: scripts/refresh-actuals.js. It exits in seconds unless an event is due or was due in the last 2 hours with no actual yet;
@@ -19,7 +19,12 @@ on:
     - cron: '10,25,40 14,15 * * 1-5'
     # CATCH-UP about an hour after the window (10:45 CDT / 10:45 CST) in case a window run was dropped or delayed.
     - cron: '45 15,16 * * 1-5'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: 'Also run the FRED history backfill (~24 months) and commit data/history/* (needs the FRED_API_KEY secret)'
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -58,6 +63,7 @@ jobs:
         env:
           BRIEF_OUT_DIR: docs/data
           BRIEF_ARCHIVE_DIR: data/archive
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }} # optional: FRED is primary for actual/previous when set; never echoed
         run: node scripts/fetch-official.js
       - name: sanity check before publishing (daily)
         if: steps.gate.outputs.daily == 'true'
@@ -68,15 +74,23 @@ jobs:
         env:
           BRIEF_OUT_DIR: docs/data
           BRIEF_ARCHIVE_DIR: data/archive
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }} # optional; never echoed
         run: node scripts/refresh-actuals.js
+      - name: history backfill (manual dispatch with backfill=true only; written to data/history, not served)
+        if: github.event_name == 'workflow_dispatch' && inputs.backfill == true
+        env:
+          BRIEF_HISTORY_DIR: data/history
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: node scripts/backfill-history.js
       - name: commit the data files only (the only step that receives the token)
         id: commit
-        if: steps.gate.outputs.daily == 'true' || steps.gate.outputs.window == 'true'
+        if: steps.gate.outputs.daily == 'true' || steps.gate.outputs.window == 'true' || (github.event_name == 'workflow_dispatch' && inputs.backfill == true)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           git add docs/data/brief.json data/archive
+          if [ -d data/history ]; then git add data/history; fi
           if git diff --cached --quiet; then echo "unchanged"; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "shwoop-bot"
           git config user.email "shwoop@shwoop.live"

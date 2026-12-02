@@ -8,6 +8,7 @@ const { UA } = require('./lib/common');
 const S = require('./lib/sources');
 const { fetchEarnings } = require('./lib/earnings');
 const A = require('./lib/actual');
+const F = require('./lib/fred');
 const { validateBrief } = require('./lib/schema');
 const { archiveDay } = require('./lib/archive');
 
@@ -42,7 +43,13 @@ async function main() {
   const tryParse = (name, raw, fn) => { if (!raw) { counts[name] = 0; return; } try { const r = fn(raw); counts[name] = r.length; events = events.concat(r); } catch (e) { counts[name] = 0; status[name] = 'parse failed: ' + e.message; } };
   tryParse('fed', fed, S.parseFed); tryParse('bls_ics', ics, S.parseBlsIcs); tryParse('bea', bea, S.parseBeaHtml);
   events = events.concat(S.claimsEvents(fromS, toS));
-  if (bls) { try { A.applyBls(events, JSON.parse(bls), now); } catch (e) { status.bls_api_v1 = 'parse failed'; } }
+  // FRED first when FRED_API_KEY is set (key never printed); keyless BLS v1 fills whatever FRED did not.
+  if (process.env.FRED_API_KEY) {
+    const d = await F.fetchFred(F.FRED_IDS, process.env.FRED_API_KEY, fetch, (now.getFullYear() - 2) + '-01-01', UA);
+    const got = Object.keys(d).length; status.fred = got ? (got === F.FRED_IDS.length ? 'ok' : 'partial: ' + got + '/' + F.FRED_IDS.length + ' series') : 'failed';
+    if (got) F.applyFred(events, d, now);
+  }
+  if (bls) { try { A.applyBls(events.filter(e => !(e.actual != null && e.previous != null)), JSON.parse(bls), now); } catch (e) { status.bls_api_v1 = 'parse failed'; } }
   events = events.filter(e => e.date >= from.toISOString() && e.date <= to.toISOString()).sort((a, b) => a.date.localeCompare(b.date));
   const seen = new Set(); events = events.filter(e => { const k = e.title + e.date; if (seen.has(k)) return false; seen.add(k); return true; });
   let earnings = [];

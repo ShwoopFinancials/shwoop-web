@@ -37,4 +37,23 @@ function validateIndex(j) {
   const d = j && j.dates;
   return Array.isArray(d) && d.every((x, i) => /^\d{4}-\d{2}-\d{2}$/.test(x) && (!i || d[i - 1] < x)) ? [] : ['index.dates must be sorted unique YYYY-MM-DD'];
 }
-module.exports = { validateBrief, validateArchive, validateIndex };
+// data/history/YYYY-MM.json: past official values by REFERENCE period (no release times). Not served yet.
+function validateHistory(j) {
+  if (!j || typeof j !== 'object') return ['not an object'];
+  const er = [];
+  if (!/^\d{4}-\d{2}$/.test(j.month)) er.push('month');
+  if (j.source !== 'fred.stlouisfed.org') er.push('source');
+  if (!isStr(j.generatedAt) || isNaN(Date.parse(j.generatedAt))) er.push('generatedAt');
+  if (!Array.isArray(j.entries)) return er.concat('entries');
+  j.entries.forEach((e, i) => {
+    const p = 'entries[' + i + ']';
+    if (!e || !isStr(e.title) || !e.title) er.push(p + '.title');
+    else {
+      if (!/^\d{4}-\d{2}(-\d{2})?$/.test(e.period) || e.period.slice(0, 7) !== j.month) er.push(p + '.period');
+      if (!isStr(e.actual) || !e.actual) er.push(p + '.actual');
+      if (!isNullStr(e.previous)) er.push(p + '.previous');
+    }
+  });
+  return er;
+}
+module.exports = { validateBrief, validateArchive, validateIndex, validateHistory };
