@@ -46,7 +46,7 @@
     var sel=$('hist-month'),prev=$('hist-prev'),next=$('hist-next'),ctl=$('hist-ctl'),days=$('hist-days'),detail=$('hist-detail'),msg=$('hist-msg');
     if(!sel||!V)return Promise.resolve();
     if(V.arrows)V.arrows(days);
-    var months=[],cache={},token=0,cur='';
+    var months=[],cache={},token=0,cur='',quiet=false,autoOpen=true;
     function say(t){msg.textContent=t;}
     function getJson(path){return fetchFn(path,{cache:'no-store'}).then(function(r){if(!r.ok)return {missing:true};return r.json().then(function(j){return {json:j};},function(){return {bad:true};});},function(){return {missing:true};});}
     function load(key){
@@ -64,7 +64,7 @@
       var h=el('h3',null,title);h.setAttribute('tabindex','-1');detail.appendChild(h);
       detail.appendChild(el('p','s',period?'Each figure is for the period shown. Release times are not part of this list.':'Figures for the week ending this day. Release times are not part of this list.'));
       detail.appendChild(V.table(entries,{doc:doc,cols:V.histCols(entries,period),days:false,find:find}));
-      if(h.focus)h.focus();
+      if(h.focus&&!quiet)h.focus();
     }
     function showMonth(key,res){
       days.textContent='';detail.textContent='';
@@ -73,17 +73,18 @@
       var g=group(res.entries);
       if(!g.days.length&&!g.monthly.length){say('No events recorded for '+monthName(key)+'.');return;}
       say(plural(g.days.length+(g.monthly.length?1:0),'item')+' in '+monthName(key)+'. Pick one to see the figures.');
-      var ul=el('ul','hist-list');
-      function item(label,title,entries,period){
+      var ul=el('ul','hist-list'),firstB=null;
+      function item(label,title,entries,period,key){
         var li=el('li'),b=el('button','hist-day',label);b.type='button';b.setAttribute('aria-pressed','false');
-        b.addEventListener('click',function(){openDay(b,title,entries,period);});li.appendChild(b);ul.appendChild(li);
+        if(!firstB)firstB=b;if(key)b.setAttribute('data-key',key);b.addEventListener('click',function(){openDay(b,title,entries,period);var jp=$('jump');if(jp&&key&&histOn())jp.value=key;});li.appendChild(b);ul.appendChild(li);
       }
-      g.days.forEach(function(d){item('Week ending '+shortDay(d.key),'Week ending '+dayName(d.key),d.entries,false);});
+      g.days.forEach(function(d){item('Week ending '+shortDay(d.key),'Week ending '+dayName(d.key),d.entries,false,d.key);});
       if(g.monthly.length)item('Monthly and quarterly reports','Monthly and quarterly reports, '+monthName(key),g.monthly.map(function(e){return Object.assign({},e,{period:periodName(e)});}),true);
       days.appendChild(ul);
+      if(autoOpen&&firstB&&firstB.click){quiet=true;firstB.click();quiet=false;}
     }
     function go(key){
-      var t=++token,i=months.indexOf(key);cur=key;sel.value=key;
+      var t=++token,i=months.indexOf(key);cur=key;sel.value=key;var jp0=$('jump'),jm0=$('jump-msg');if(histOn()){if(jp0)jp0.value='';if(jm0)jm0.textContent='';}
       prev.disabled=i>=months.length-1;next.disabled=i<=0; // previous = earlier month, next = later month
       days.textContent='';detail.textContent='';say('Loading '+monthName(key)+'…');
       return load(key).then(function(res){if(t===token)showMonth(key,res);});
@@ -91,11 +92,30 @@
     // when the button just used becomes disabled (end of the list), focus moves to the month select
     prev.addEventListener('click',function(){var i=months.indexOf(cur);if(i<months.length-1){var p=go(months[i+1]);if(prev.disabled&&sel.focus)sel.focus();return p;}});
     next.addEventListener('click',function(){var i=months.indexOf(cur);if(i>0){var p=go(months[i-1]);if(next.disabled&&sel.focus)sel.focus();return p;}});
+    function histOn(){var hs=$('history');return !!(hs&&!hs.hidden);}
+    function jsay(t){var jm=$('jump-msg');if(jm)jm.textContent=t||'';}
+    function satAfter(v){var u=new Date(Date.UTC(+v.slice(0,4),+v.slice(5,7)-1,+v.slice(8,10)));u.setUTCDate(u.getUTCDate()+((6-u.getUTCDay()+7)%7));return u.toISOString().slice(0,10);}
+    function longDay(k){return MS[+k.slice(5,7)-1]+' '+(+k.slice(8,10))+', '+k.slice(0,4);}
+    function jumpTo(v){
+      if(!months.length||!/^\d{4}-\d{2}-\d{2}$/.test(v))return Promise.resolve();
+      var key=v.slice(0,7),note='';
+      if(months.indexOf(key)<0){if(key<months[months.length-1]){key=months[months.length-1];note='Reports start in '+monthName(key)+'. ';}else key=months[0];}
+      autoOpen=false;
+      return go(key).then(function(){
+        autoOpen=true;var bs=days.querySelectorAll?days.querySelectorAll('button[data-key]'):[],best=null,bk='',latest=null,lk='';
+        Array.prototype.forEach.call(bs,function(b){var k=b.getAttribute('data-key');if(k>=v&&(best===null||k<bk)){best=b;bk=k;}if(k>lk){latest=b;lk=k;}});
+        var pick=best||latest,pk=best?bk:lk;
+        if(pick&&pick.click){pick.click();var inWeek=best&&(Date.parse(bk)-Date.parse(v))/864e5<=6;jsay(pk===v||inWeek?note:(!best&&key===months[0]?note+'The week ending '+longDay(satAfter(v))+' is not published yet. Showing the latest report, the week ending '+longDay(pk)+'.':note+'No report for '+longDay(v)+'. Showing the closest one: the week ending '+longDay(pk)+'.'));}
+        else jsay(note+'No dated reports in '+monthName(key)+'. Use Monthly and quarterly reports.');
+      });
+    }
+    function resetPast(){jsay('');return months.length?go(months[0]):Promise.resolve();}
+    if(doc.defaultView)doc.defaultView.SHWOOP_HIST={jump:jumpTo,reset:resetPast,min:function(){return months.length?months[months.length-1]+'-01':'';}};
     sel.addEventListener('change',function(){if(months.indexOf(sel.value)>=0)go(sel.value);});
     return getJson(BASE+'index.json').then(function(r){
       var m=r.json?parseIndex(r.json):null;
       if(!m||!m.length){say('Past days are not available yet.');return;}
-      months=m;
+      months=m;var jpm=$('jump');if(jpm)jpm.min=months[months.length-1]+'-01';
       months.forEach(function(k){var o=el('option',null,monthName(k));o.value=k;sel.appendChild(o);});
       ctl.hidden=false;return go(months[0]);
     });

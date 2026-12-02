@@ -66,16 +66,28 @@
     $('bar').appendChild(bar.el);
     var strip=$('strip');V.arrows(strip);
     var jump=$('jump');
-    if(jump)jump.addEventListener('change',function(){var v=jump.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;var lo=weekStart(today);if(v<lo)v=lo;if(v>last)v=last;var wd=new Date(v+'T12:00:00Z').getUTCDay();st.past=false;st.off=Math.round((Date.parse(weekStart(v))-Date.parse(lo))/6048e5);st.day=(wd>0&&wd<6)||by[v]?v:null;paint();});
-    $('wk-prev').addEventListener('click',function(){if(st.off>0){st.off--;st.day=null;}else st.past=true;paint();});
+    var jm=$('jump-msg'),MS3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    function jmsg(t){if(jm)jm.textContent=t||'';}
+    function lng(k){return MS3[+k.slice(5,7)-1]+' '+(+k.slice(8,10))+', '+k.slice(0,4);}
+    function sync(){if(!jump)return;if(st.past){var pb=doc.querySelector('#hist-days button[aria-pressed="true"]');jump.value=pb&&pb.getAttribute('data-key')||'';}else jump.value=st.day||weekStart(addDays(today,7*st.off));}
+    var jt=0;
+    function applyJump(fin){var v=jump.value,H=window.SHWOOP_HIST,lo=weekStart(today),msg='';
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<'2000'||v>'2100'){if(fin){sync();jmsg('');}return;}
+      if(v<lo){if(H&&H.jump){st.past=true;paint();H.jump(v);return;}v=lo;}
+      if(v>last){msg='The schedule ends '+lng(last)+'. Showing that day.';v=last;}
+      var wd=new Date(v+'T12:00:00Z').getUTCDay();st.past=false;st.off=Math.round((Date.parse(weekStart(v))-Date.parse(lo))/6048e5);
+      st.day=(wd>0&&wd<6)||by[v]?v:null;if(st.day===null)msg=lng(v)+' is a weekend and has no events. Showing the whole week.';
+      paint();jmsg(msg);}
+    if(jump){var sched=function(){clearTimeout(jt);jt=setTimeout(function(){jt=0;applyJump(false);},500);};jump.addEventListener('input',sched);jump.addEventListener('change',sched);jump.addEventListener('blur',function(){if(jt){clearTimeout(jt);jt=0;applyJump(true);}});jump.addEventListener('keydown',function(e){if(e.key==='Enter'){clearTimeout(jt);jt=0;applyJump(true);}});}
+    $('wk-prev').addEventListener('click',function(){if(st.off>0){st.off--;st.day=null;}else{st.past=true;if(window.SHWOOP_HIST&&window.SHWOOP_HIST.reset)window.SHWOOP_HIST.reset();}paint();});
     $('wk-next').addEventListener('click',function(){if(st.off<maxOff){st.off++;st.day=null;paint();}});
     function paint(){
-      var wk=weekStart(addDays(today,7*st.off)),keys=[0,1,2,3,4,5,6].map(function(i){return addDays(wk,i);}).filter(function(k,i){return i<5||by[k];}),
-        mode=st.past?'past':st.off===0&&st.day===today?'today':st.off===0&&st.day===null?'week':'';
-      bar.set(mode,st.f);$('cal').className='panel cal'+(st.f==='High'?' f-high':'');
-      $('wk').hidden=st.past;$('history').hidden=!st.past;if(st.past)return;
+      jmsg('');var wk=weekStart(addDays(today,7*st.off)),keys=[0,1,2,3,4,5,6].map(function(i){return addDays(wk,i);}).filter(function(k,i){return i<5||by[k];}),
+        mode=st.past?'past':st.off===0?(st.day===today?'today':'week'):'';
+      bar.set(mode,st.f);$('cal').className='panel cal'+(st.f==='High'&&!st.past?' f-high':'')+(st.past?' is-past':'');
+      $('wk').hidden=st.past;$('history').hidden=!st.past;if(st.past){sync();jmsg("");return;}
       $('wk-prev').setAttribute('aria-label',st.off>0?'Earlier week':'Past days');
-      if(jump){jump.min=weekStart(today);jump.max=last;jump.value=st.day||'';}$('wk-next').disabled=st.off>=maxOff;
+      if(jump){if(!window.SHWOOP_HIST)jump.min=weekStart(today);jump.max=last;jump.value=st.day||wk;}$('wk-next').disabled=st.off>=maxOff;
       var all=keys.reduce(function(a,k){return a.concat(by[k]||[]);},[]);
       strip.textContent='';
       function chip(o){o.tag='button';o.on=function(){st.day=o.key;paint();};o.sel=st.day===o.key;strip.appendChild(V.chip(doc,o));}

@@ -88,4 +88,7 @@
 @media(max-width:480px){.tw tr:not(.day):not(.now) td:empty{display:none}}
 
 /*fixed-cols*/.tw table{table-layout:fixed}.tw th.time{width:96px}.tw th.impact{width:150px}.tw th.actual,.tw th.forecast,.tw th.previous{width:104px}
+.cal.is-past .flt{display:none}
 .jump{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14px;font-weight:700}.jump input{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+.jump-msg{margin:6px 0 0;font-size:13px;color:#5d6057}.jump-msg:empty{display:none}
+.hist-list{background:linear-gradient(90deg,#fff 30%,rgba(255,255,255,0)) 0 0/36px 100% no-repeat local,linear-gradient(270deg,#fff 30%,rgba(255,255,255,0)) 100% 0/36px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(23,25,20,.18),rgba(23,25,20,0)) 0 0/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(23,25,20,.18),rgba(23,25,20,0)) 100% 0/12px 100% no-repeat scroll #fff}
