@@ -88,3 +88,4 @@
 @media(max-width:480px){.tw tr:not(.day):not(.now) td:empty{display:none}}
 
 /*fixed-cols*/.tw table{table-layout:fixed}.tw th.time{width:96px}.tw th.impact{width:150px}.tw th.actual,.tw th.forecast,.tw th.previous{width:104px}
+.jump{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14px;font-weight:700}.jump input{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
