@@ -39,7 +39,6 @@
 
   function renderHome(d){
     var box=$('home-events');if(!box)return;box.textContent='';
-    var l=$('home-label');if(l)l.textContent='EXAMPLE BRIEF \u00b7 SAMPLE DATA \u00b7 CENTRAL TIME';
     d.events.forEach(function(e){
       var r=el('div','ev');r.appendChild(el('span','t',e.time));
       var m=el('div',null,e.title);m.appendChild(el('small',null,'Prev '+e.previous));r.appendChild(m);r.appendChild(impactTag(e.impact));box.appendChild(r);
@@ -82,7 +81,7 @@
       var sm=el('small');var ex=window.SHWOOP_EXPLAINERS&&window.SHWOOP_EXPLAINERS.find(e.title),pn=null;
       if(ex){var xb=el('button','xp-btn','Explain');xb.type='button';xb.setAttribute('aria-expanded','false');xb.setAttribute('aria-controls','xp-'+i);sm.appendChild(xb);pn=buildXp(ex,'xp-'+i);
         xb.addEventListener('click',function(){var o=xb.getAttribute('aria-expanded')==='true';xb.setAttribute('aria-expanded',o?'false':'true');pn.hidden=o;});}
-      var bt=el('button','ask-ev','Ask Shwoop about this \u2192');bt.type='button';bt.setAttribute('data-ask','What is '+e.title+'?');sm.appendChild(bt);n.appendChild(sm);r.appendChild(n);
+      var bt=el('button','ask-ev',((window.SHWOOP_CONFIG||{}).ASK_URL?'Ask Shwoop about this':'Look up this term')+' \u2192');bt.type='button';bt.setAttribute('data-ask','What is '+e.title+'?');sm.appendChild(bt);n.appendChild(sm);r.appendChild(n);
       r.appendChild(el('span','v c3 na','n/a'));r.appendChild(el('span','v c4'+(e.previous==='n/a'?' na':''),e.previous));
       var c=el('span','c5');c.appendChild(impactTag(e.impact));r.appendChild(c);if(pn)r.appendChild(pn);cal.appendChild(r);
     });
