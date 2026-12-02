@@ -1,4 +1,4 @@
-# Refreshes docs/data/brief.json every day around 6am Central from official sources (Fed, BLS, BEA).
+# Refreshes data/brief.json every day around 6am Central from official sources (Fed, BLS, BEA).
 # It commits ONLY that one data file to main. It never changes code. If the sources look broken the script
 # refuses to write, the job fails, and the page keeps showing the last good data (then a stale-data banner after 36h).
 # GitHub cron is UTC only with no daylight saving, so we schedule 11:00 and 12:00 UTC and let the gate step
@@ -34,19 +34,19 @@ jobs:
       - name: fetch official data
         if: steps.gate.outputs.go == 'true'
         env:
-          BRIEF_OUT_DIR: docs/data
+          BRIEF_OUT_DIR: data
         run: node scripts/fetch-official.js
       - name: sanity check before publishing
         if: steps.gate.outputs.go == 'true'
         run: |
-          node -e "const d=require('./docs/data/brief.json');const age=Date.now()-Date.parse(d.generatedAt);if(d.source!=='official'||!Array.isArray(d.events)||d.events.length<5||!(age>=0&&age<6e5)){console.error('sanity check failed');process.exit(1)}console.log('ok',d.events.length,'events')"
+          node -e "const d=require('./data/brief.json');const age=Date.now()-Date.parse(d.generatedAt);if(d.source!=='official'||!Array.isArray(d.events)||d.events.length<5||!(age>=0&&age<6e5)){console.error('sanity check failed');process.exit(1)}console.log('ok',d.events.length,'events')"
       - name: commit the data file only (the only step that receives the token)
         if: steps.gate.outputs.go == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          git add docs/data/brief.json
+          git add data/brief.json
           if git diff --cached --quiet; then echo "unchanged"; exit 0; fi
           git config user.name "shwoop-bot"
           git config user.email "shwoop@shwoop.live"

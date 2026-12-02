@@ -1,19 +1,19 @@
 .interest{max-width:560px;background:#fff;border:1px solid #e6e7df;border-radius:22px;padding:26px;box-shadow:0 18px 55px rgba(25,29,20,.08);color:#171914;font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box}
 .interest *{box-sizing:border-box}
 .interest-title{margin:0 0 6px;font-size:22px;letter-spacing:-.5px;line-height:1.2}
-.interest-note{margin:0 0 16px;color:#6e7168;font-size:14px;line-height:1.65}
+.interest-note{margin:0 0 16px;color:#5d6057;font-size:14px;line-height:1.65}
 .interest-row{display:flex;flex-wrap:wrap;gap:10px}
 .interest-label{flex:0 0 100%;font-size:13px;font-weight:700}
-.interest-input{flex:1 1 220px;min-width:0;padding:12px 16px;border:1px solid #d8d9cf;border-radius:999px;background:#f7f7f4;font:inherit;font-size:15px;color:#171914}
+.interest-input{flex:1 1 220px;min-width:0;padding:12px 16px;border:1px solid #e6e7df;border-radius:999px;background:#fbf6e9;font:inherit;font-size:15px;color:#171914}
 .interest-input:focus-visible,.interest-btn:focus-visible{outline:3px solid #f4c928;outline-offset:2px}
 .interest-input[aria-invalid="true"]{border-color:#b4452f}
-.interest-btn{flex:0 0 auto;padding:12px 20px;border:0;border-radius:999px;background:#f4c928;color:#242315;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
-.interest-btn:hover{background:#e9bd14}
+.interest-btn{flex:0 0 auto;padding:12px 20px;border:0;border-radius:999px;background:#f4c928;color:#171914;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.interest-btn:hover{background:#f4c928}
 .interest-btn:disabled,.interest-input:disabled{opacity:.6;cursor:not-allowed}
 .interest-hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
-.interest-consent{margin:12px 0 0;font-size:12.5px;color:#6e7168;line-height:1.6}
+.interest-consent{margin:12px 0 0;font-size:12.5px;color:#5d6057;line-height:1.6}
 .interest-consent a,.interest-status a{color:#171914;font-weight:700}
 .interest-status{margin:10px 0 0;min-height:1.4em;font-size:14px;font-weight:600}
-.interest-status.is-ok{color:#2f6b4a}.interest-status.is-error{color:#b4452f}.interest-status.is-info{color:#6e7168}
+.interest-status.is-ok{color:#2f6b4a}.interest-status.is-error{color:#b4452f}.interest-status.is-info{color:#5d6057}
 @media (max-width:480px){.interest{padding:20px;border-radius:18px}.interest-btn{flex:1 1 100%}}
 
