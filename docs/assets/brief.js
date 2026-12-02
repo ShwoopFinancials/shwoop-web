@@ -1,4 +1,4 @@
-/* Shwoop brief page: reads data/brief.json, shows today and the rest of this week (Central time).
+/* Shwoop brief page: reads data/brief.json, shows one calendar card (Today / This week / Past, day strip, impact filter), Central time.
    All data text is set with textContent (never as markup) and validated first. */
 (function(){
   'use strict';
@@ -37,6 +37,13 @@
   }
   var columns=V.columns;
 
+  function addDays(k,n){var a=k.split('-').map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]+n)).toISOString().slice(0,10);}
+  function weekStart(k){var a=k.split('-').map(Number);return addDays(k,1-(new Date(Date.UTC(a[0],a[1]-1,a[2])).getUTCDay()||7));}
+  var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function parts(k){var a=k.split('-').map(Number);return {wd:WD[new Date(Date.UTC(a[0],a[1]-1,a[2])).getUTCDay()],mo:MO[a[1]-1],d:a[2]};}
+
+  // One calendar card: Today / This week / Past, a day strip for the shown week, an impact filter, one table.
+  // The Past pane (#history) is driven by history.js; this file only shows or hides it.
   function render(d,doc,find){
     var $=function(id){return doc.getElementById(id);};
     var el=function(t,c,s){var e=doc.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e;};
@@ -45,19 +52,45 @@
     $('brief-date').textContent=d.state==='missing'?"Today's brief":dayName(now);
     if(d.state==='clock'){banner.hidden=false;banner.textContent='Check your device clock. The brief is dated in the future compared with your clock, so times may not match.';$('brief-lead').textContent='';$('brief-body').hidden=true;return;}
     if(d.state==='missing'){banner.hidden=false;banner.textContent='The brief is not available right now. Please check back later.';$('brief-lead').textContent='';$('brief-body').hidden=true;return;}
-    var s=split(d.events,now),cols=columns(s.today.concat(s.later));
+    var s=split(d.events,now),today=ymd(now),by={},st={off:0,day:today,f:'All',past:false},last=d.events.length?ymd(d.events[d.events.length-1].d):today;
+    d.events.forEach(function(e){(by[ymd(e.d)]=by[ymd(e.d)]||[]).push(e);});
+    var maxOff=Math.max(0,Math.round((Date.parse(weekStart(last))-Date.parse(weekStart(today)))/6048e5));
     $('status').textContent='Updated '+upd()+'.';
     if(d.state==='stale'){banner.hidden=false;banner.textContent='Data may be out of date. This brief was last updated '+upd()+', more than 36 hours ago. Check the Federal Reserve, BLS and BEA calendars directly.';}
     var hi=s.today.filter(function(e){return e.impact==='High';}).length;
     $('brief-lead').textContent=s.today.length?s.today.length+(s.today.length===1?' scheduled event':' scheduled events')+' today, '+hi+' rated high by us.':'Nothing scheduled today.';
-    function table(evs,days){return V.table(evs,{doc:doc,cols:cols,days:days,dayOf:function(e){return dayName(e.d);},find:find});}
-    var td=$('today'),lt=$('later');td.textContent='';lt.textContent='';
-    if(s.today.length)td.appendChild(table(s.today,false));
-    else td.appendChild(el('p','empty','Nothing scheduled today.'+(s.next?' Next up: '+s.next.title+', '+dayName(s.next.d)+(s.next.time==='TBA'?'':' at '+s.next.time+' CT')+'.':' No later events in the data.')));
-    if(s.later.length)lt.appendChild(table(s.later,true));else lt.appendChild(el('p','empty','Nothing more scheduled this week.'));
-    $('key').textContent=V.key(cols);$('credit').textContent=CREDIT;
+    $('credit').textContent=CREDIT;
+    var bar=V.bar(doc,{mode:'today',f:'All',on:function(k,v){
+      if(k==='flt')st.f=v;else if(v==='past')st.past=true;else{st.past=false;st.off=0;st.day=v==='today'?today:null;}
+      paint();}});
+    $('bar').appendChild(bar.el);
+    var strip=$('strip');V.arrows(strip);
+    $('wk-prev').addEventListener('click',function(){if(st.off>0){st.off--;st.day=null;}else st.past=true;paint();});
+    $('wk-next').addEventListener('click',function(){if(st.off<maxOff){st.off++;st.day=null;paint();}});
+    function paint(){
+      var wk=weekStart(addDays(today,7*st.off)),keys=[0,1,2,3,4,5,6].map(function(i){return addDays(wk,i);}).filter(function(k,i){return i<5||by[k];}),
+        mode=st.past?'past':st.off===0&&st.day===today?'today':st.off===0&&st.day===null?'week':'';
+      bar.set(mode,st.f);$('cal').className='panel cal'+(st.f==='High'?' f-high':'');
+      $('wk').hidden=st.past;$('history').hidden=!st.past;if(st.past)return;
+      $('wk-prev').setAttribute('aria-label',st.off>0?'Earlier week':'Past days');$('wk-next').disabled=st.off>=maxOff;
+      var all=keys.reduce(function(a,k){return a.concat(by[k]||[]);},[]);
+      strip.textContent='';
+      function chip(o){o.tag='button';o.on=function(){st.day=o.key;paint();};o.sel=st.day===o.key;strip.appendChild(V.chip(doc,o));}
+      var a=parts(keys[0]),z=parts(keys[keys.length-1]);
+      chip({key:null,wd:'Week',num:'All',n:all.length,hi:all.filter(function(e){return e.impact==='High';}).length,label:'Whole week of '+a.mo+' '+a.d});
+      keys.forEach(function(k){var p=parts(k),ev=by[k]||[];chip({key:k,wd:k===today?'Today':p.wd,num:p.mo+' '+p.d,n:ev.length,hi:ev.filter(function(e){return e.impact==='High';}).length,label:dayName(new Date(k+'T12:00:00Z'))});});
+      var evs=(st.day?by[st.day]||[]:all).filter(function(e){return st.f==='All'||e.impact==='High';}),cols=columns(evs),box=$('today'),sel=strip.querySelector?strip.querySelector('[aria-pressed=true]'):null;
+      if(sel&&strip.clientWidth)strip.scrollLeft=sel.offsetLeft-(strip.clientWidth-sel.offsetWidth)/2;
+      $('day-h').textContent=st.day?dayName(new Date(st.day+'T12:00:00Z')):'Week of '+a.mo+' '+a.d+' to '+z.mo+' '+z.d;
+      box.textContent='';
+      if(evs.length)box.appendChild(V.table(evs,{doc:doc,cols:cols,days:!st.day,dayOf:function(e){return dayName(e.d);},find:find,
+        nowBefore:st.day===today&&s.next&&ymd(s.next.d)===today?s.next:null,nowText:'Now, '+fmt(now,{hour:'numeric',minute:'2-digit'})+' CT. Next up below.'}));
+      else box.appendChild(el('p','empty',(st.f==='High'?'No high-impact events ':'Nothing scheduled ')+(st.day===today?'today':st.day?'this day':'this week')+'.'+(st.day===today&&st.f==='All'&&s.next?' Next up: '+s.next.title+', '+dayName(s.next.d)+(s.next.time==='TBA'?'':' at '+s.next.time+' CT')+'.':st.day===today&&st.f==='All'?' No later events in the data.':'')));
+      $('key').textContent=V.key(cols);
+    }
+    paint();
   }
-  if(typeof document==='undefined'){module.exports={weekEnd:weekEnd,parse:parse,split:split,columns:columns,ymd:ymd,render:render};return;}
+  if(typeof document==='undefined'){module.exports={weekEnd:weekEnd,weekStart:weekStart,addDays:addDays,parse:parse,split:split,columns:columns,ymd:ymd,render:render};return;}
   var X=window.SHWOOP_EXPLAINERS||{find:function(){return null;}};
   fetch('data/brief.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var n=new Date(),d=parse(j,n);d.now=n;return d;})
     .catch(function(){return {state:'missing',now:new Date()};}).then(function(d){render(d,document,X.find);});

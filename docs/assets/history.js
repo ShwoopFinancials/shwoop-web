@@ -45,6 +45,7 @@
     var $=function(id){return doc.getElementById(id);},el=function(t,c,s){var e=doc.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e;};
     var sel=$('hist-month'),prev=$('hist-prev'),next=$('hist-next'),ctl=$('hist-ctl'),days=$('hist-days'),detail=$('hist-detail'),msg=$('hist-msg');
     if(!sel||!V)return Promise.resolve();
+    if(V.arrows)V.arrows(days);
     var months=[],cache={},token=0,cur='';
     function say(t){msg.textContent=t;}
     function getJson(path){return fetchFn(path,{cache:'no-store'}).then(function(r){if(!r.ok)return {missing:true};return r.json().then(function(j){return {json:j};},function(){return {bad:true};});},function(){return {missing:true};});}
