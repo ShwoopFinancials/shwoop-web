@@ -92,3 +92,18 @@ button.sugb:hover{border-color:#cfae1c;background:var(--yellow-soft)}
 .fab-form button{background:var(--ink);color:#fff;border:0;border-radius:12px;padding:9px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .fab-note{font-size:11px;color:#6e7168;text-align:center;padding:0 14px 12px;background:#fff}
 .fab .sug{margin-top:10px}
+
+/* Look up a market term (home) */
+.lkf label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}.lkf-row{display:flex;gap:10px;max-width:640px}
+.lkf input{flex:1;min-width:0;min-height:44px;border:1px solid #8d9084;border-radius:12px;padding:10px 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.lkf .btn{min-height:44px;border:0;cursor:pointer;justify-content:center}
+.lkf input:focus-visible,.sugb:focus-visible,.lkf .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.sugb{min-height:44px;padding:8px 14px}
+.lk-out{max-width:640px;margin-top:14px}.lk-out:empty{display:none}
+.ans{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 12px}.ans strong{font-size:17px}.ans p{margin:6px 0 10px;font-size:15px}.ans small{color:var(--muted);font-weight:700;font-size:12px}
+.lk-out>p{font-size:15px;margin:0 0 10px}.lk-out a,.fab-body a{color:var(--ink);text-decoration:underline}
+.fab-body .ans{padding:10px 12px;border:0;background:none}.fab-body .ans p{font-size:13px}
+@media(max-width:480px){.lkf-row{flex-direction:column}}
+button.sugb{min-width:44px}
+.fab-x{min-width:44px;min-height:44px}
+@media(max-width:480px){body{padding-bottom:96px}}

@@ -1,4 +1,4 @@
-/* Shwoop: renders the brief from data/brief.json (official sources) and a labelled SAMPLE on the home page.
+/* Shwoop: renders the brief from a data feed (not used in launch) (official sources) and a labelled SAMPLE on the home page.
    All data text is set with textContent (never innerHTML) and validated first. */
 (function(){
   'use strict';
@@ -21,7 +21,7 @@
   function load(){
     // Only the brief page (has #cal-rows) reads the data file; the home page keeps its labelled sample.
     if(!$('cal-rows'))return Promise.resolve({state:'sample',events:SAMPLE,now:new Date()});
-    return fetch('data/brief.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    return Promise.reject(0)/* launch: no data feed; fall back to labelled SAMPLE data */.then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
       var t=new Date(j.generatedAt),age=Date.now()-t.getTime();
       if(!j||j.source!=='official'||isNaN(t)||age<-600000||!Array.isArray(j.events))throw 0;
       var now=new Date(),today=ymd(now),ev=[];
