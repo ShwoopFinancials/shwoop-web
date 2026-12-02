@@ -70,7 +70,7 @@
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
   var fab=el('div','fab');fab.id='fab';
   var panel=el('div','fab-panel');panel.id='fab-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',NAME);
-  var h=el('div','fab-h');var ht=el('div',null,NAME);ht.appendChild(el('small',null,'Built-in glossary, not AI'));
+  var h=el('div','fab-h');var ht=el('div',null,NAME);
   var x=el('button','fab-x','\u00d7');x.type='button';x.setAttribute('aria-label','Close');
   h.appendChild(ht);h.appendChild(x);
   var body=el('div','fab-body');body.setAttribute('role','log');body.setAttribute('aria-live','polite');
