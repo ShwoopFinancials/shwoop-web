@@ -86,3 +86,5 @@
 }
 
 @media(max-width:480px){.tw tr:not(.day):not(.now) td:empty{display:none}}
+
+/*fixed-cols*/.tw table{table-layout:fixed}.tw th.time{width:96px}.tw th.impact{width:150px}.tw th.actual,.tw th.forecast,.tw th.previous{width:104px}

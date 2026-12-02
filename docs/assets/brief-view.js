@@ -48,7 +48,7 @@
   V.table=function(evs,o){
     var doc=o.doc,cols=o.cols,el=function(t,c,s){var e=doc.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e;};
     var t=el('table'),nowDone=false,th0=el('thead'),h=el('tr'),day='',body=null;
-    cols.forEach(function(c){var th=el('th',null,c[1]);th.setAttribute('scope','col');h.appendChild(th);});
+    cols.forEach(function(c){var th=el('th',c[0],c[1]);th.setAttribute('scope','col');h.appendChild(th);});
     th0.appendChild(h);t.appendChild(th0);
     if(!o.days){body=el('tbody');t.appendChild(body);}
     evs.forEach(function(e){
