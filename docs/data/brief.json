@@ -1,12 +1,13 @@
 {
   "source": "official",
-  "generatedAt": "2026-12-02T15:13:50.518Z",
+  "generatedAt": "2026-12-02T15:30:59.052Z",
   "note": "Official-source schedule (Fed, BLS, BEA, DOL rule). Forecasts not provided. Earnings optional.",
   "sources": {
-    "bls_ics": "ok",
     "fed": "ok",
+    "bls_ics": "ok",
     "bea": "ok",
-    "bls_api_v1": "ok"
+    "bls_api_v1": "ok",
+    "fred": "ok"
   },
   "counts": {
     "fed": 814,
@@ -41,7 +42,7 @@
       "date": "2026-12-03T13:30:00.000Z",
       "impact": "Medium",
       "forecast": null,
-      "previous": null,
+      "previous": "189K",
       "actual": null,
       "source": "dol.gov (rule)"
     },
@@ -131,7 +132,7 @@
       "date": "2026-12-23T13:30:00.000Z",
       "impact": "Medium",
       "forecast": null,
-      "previous": null,
+      "previous": "2.2% q/q ann.",
       "actual": null,
       "source": "bea.gov"
     },
@@ -141,7 +142,7 @@
       "date": "2026-12-23T13:30:00.000Z",
       "impact": "High",
       "forecast": null,
-      "previous": null,
+      "previous": "0.3% m/m",
       "actual": null,
       "source": "bea.gov"
     },
