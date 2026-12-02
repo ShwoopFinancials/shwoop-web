@@ -1,0 +1,182 @@
+{
+  "source": "official",
+  "generatedAt": "2026-12-02T02:23:23.334Z",
+  "note": "Official-source schedule (Fed, BLS, BEA, DOL rule). Forecasts not provided. Earnings optional.",
+  "sources": {
+    "bea": "ok",
+    "bls_ics": "ok",
+    "fed": "ok",
+    "bls_api_v1": "ok"
+  },
+  "counts": {
+    "fed": 814,
+    "bls_ics": 123,
+    "bea": 2
+  },
+  "warnings": [],
+  "events": [
+    {
+      "title": "Testimony - Vice Chair for Supervision Michelle W. Bowman",
+      "country": "USD",
+      "date": "2026-12-01T15:00:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "federalreserve.gov"
+    },
+    {
+      "title": "JOLTS Job Openings",
+      "country": "USD",
+      "date": "2026-12-01T15:00:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": "7.74M",
+      "source": "bls.gov"
+    },
+    {
+      "title": "Initial Jobless Claims",
+      "country": "USD",
+      "date": "2026-12-03T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "dol.gov (rule)"
+    },
+    {
+      "title": "Nonfarm Payrolls",
+      "country": "USD",
+      "date": "2026-12-04T13:30:00.000Z",
+      "impact": "High",
+      "forecast": null,
+      "previous": "+165K",
+      "source": "bls.gov"
+    },
+    {
+      "title": "Unemployment Rate",
+      "country": "USD",
+      "date": "2026-12-04T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": "4.1%",
+      "source": "bls.gov"
+    },
+    {
+      "title": "FOMC Meeting",
+      "country": "USD",
+      "date": "2026-12-09T19:00:00.000Z",
+      "impact": "High",
+      "forecast": null,
+      "previous": null,
+      "source": "federalreserve.gov"
+    },
+    {
+      "title": "FOMC Press Conference",
+      "country": "USD",
+      "date": "2026-12-09T19:30:00.000Z",
+      "impact": "High",
+      "forecast": null,
+      "previous": null,
+      "source": "federalreserve.gov"
+    },
+    {
+      "title": "CPI",
+      "country": "USD",
+      "date": "2026-12-10T13:30:00.000Z",
+      "impact": "High",
+      "forecast": null,
+      "previous": "0.4% m/m",
+      "source": "bls.gov"
+    },
+    {
+      "title": "Initial Jobless Claims",
+      "country": "USD",
+      "date": "2026-12-10T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "dol.gov (rule)"
+    },
+    {
+      "title": "PPI",
+      "country": "USD",
+      "date": "2026-12-15T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "bls.gov"
+    },
+    {
+      "title": "Initial Jobless Claims",
+      "country": "USD",
+      "date": "2026-12-17T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "dol.gov (rule)"
+    },
+    {
+      "title": "GDP (Third Estimate)",
+      "country": "USD",
+      "date": "2026-12-23T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "bea.gov"
+    },
+    {
+      "title": "PCE / Personal Income and Outlays",
+      "country": "USD",
+      "date": "2026-12-23T13:30:00.000Z",
+      "impact": "High",
+      "forecast": null,
+      "previous": null,
+      "source": "bea.gov"
+    },
+    {
+      "title": "Initial Jobless Claims",
+      "country": "USD",
+      "date": "2026-12-24T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "dol.gov (rule)"
+    },
+    {
+      "title": "FOMC Minutes",
+      "country": "USD",
+      "date": "2026-12-30T19:00:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "federalreserve.gov"
+    },
+    {
+      "title": "Initial Jobless Claims",
+      "country": "USD",
+      "date": "2026-12-31T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "dol.gov (rule)"
+    },
+    {
+      "title": "Initial Jobless Claims",
+      "country": "USD",
+      "date": "2027-01-07T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "dol.gov (rule)"
+    },
+    {
+      "title": "Initial Jobless Claims",
+      "country": "USD",
+      "date": "2027-01-14T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": null,
+      "previous": null,
+      "source": "dol.gov (rule)"
+    }
+  ],
+  "earnings": []
+}
