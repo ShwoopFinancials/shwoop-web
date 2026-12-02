@@ -52,8 +52,14 @@ function validateHistory(j) {
       if (!/^\d{4}-\d{2}(-\d{2})?$/.test(e.period) || e.period.slice(0, 7) !== j.month) er.push(p + '.period');
       if (!isStr(e.actual) || !e.actual) er.push(p + '.actual');
       if (!isNullStr(e.previous)) er.push(p + '.previous');
+      if (e.impact !== undefined && !/^(High|Medium|Low)$/.test(e.impact)) er.push(p + '.impact');
     }
   });
   return er;
 }
-module.exports = { validateBrief, validateArchive, validateIndex, validateHistory };
+// data/history/index.json: the months that have a file, sorted unique YYYY-MM.
+function validateHistoryIndex(j) {
+  const m = j && j.months;
+  return j && Array.isArray(m) && m.every((x, i) => /^\d{4}-(0[1-9]|1[0-2])$/.test(x) && (!i || m[i - 1] < x)) ? [] : ['index.months must be sorted unique YYYY-MM'];
+}
+module.exports = { validateBrief, validateArchive, validateIndex, validateHistory, validateHistoryIndex };

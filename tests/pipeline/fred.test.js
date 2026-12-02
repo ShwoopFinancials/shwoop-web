@@ -93,12 +93,24 @@ test('soft-fail: FRED down -> falls back to BLS; both down -> files untouched, n
   const d2 = mk(), before = fs.readFileSync(path.join(d2, 'brief.json'), 'utf8'), m2 = await run(env(d2), async u => { if (/stlouisfed/.test(u)) throw new Error('boom ' + KEY); return { ok: false, status: 503 }; }); // FRED errors are swallowed inside fetchFred
   assert.match(m2, /unavailable/); assert.strictEqual(fs.readFileSync(path.join(d2, 'brief.json'), 'utf8'), before); assert.ok(!m2.includes(KEY));
 });
+test('backfill --recent: current + previous month only, one call per series, idempotent, updates index, quiet skip without a key', async () => {
+  const out = tmp(), calls = [], env = { BRIEF_NOW: '2026-12-02T12:00:00Z', FRED_API_KEY: KEY, BRIEF_HISTORY_DIR: out };
+  const r = await B.run(env, ['--recent'], fredFetch(calls)); assert.strictEqual(r.code, 0);
+  assert.strictEqual(calls.length, F.FRED_IDS.length, 'about 12 calls: one per series'); assert.ok(calls.length <= 14);
+  const files = fs.readdirSync(out).filter(n => n !== 'index.json').sort(); assert.ok(files.length >= 1 && files.length <= 2 && files.every(f => /^2026-1[12]\.json$/.test(f)), files.join());
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8')).months, files.map(f => f.slice(0, 7)));
+  const a = fs.readdirSync(out).map(n => fs.readFileSync(path.join(out, n), 'utf8'));
+  const r2 = await B.run(Object.assign({}, env, { BRIEF_NOW: '2026-12-02T18:00:00Z' }), ['--recent'], fredFetch([])); assert.match(r2.msg, /0 month files written/);
+  assert.deepStrictEqual(fs.readdirSync(out).map(n => fs.readFileSync(path.join(out, n), 'utf8')), a, 'unchanged run: byte-identical');
+  const e2 = tmp(), nokey = await B.run({ BRIEF_NOW: '2026-12-02T12:00:00Z', BRIEF_HISTORY_DIR: e2 }, ['--recent'], fredFetch([])); assert.strictEqual(nokey.code, 0); assert.deepStrictEqual(fs.readdirSync(e2), []);
+  assert.ok(!JSON.stringify([r, r2, nokey]).includes(KEY));
+});
 test('history backfill: dry-run from fixtures writes nothing; real run writes valid month files, idempotent; no key / partial data write nothing', async () => {
   const NOW = '2026-12-02T12:00:00Z', dry = await B.run({ BRIEF_NOW: NOW }, ['--dry-run']);
   assert.strictEqual(dry.code, 0); assert.match(dry.msg, /nothing written/);
   const out = tmp(), env = { BRIEF_NOW: NOW, FRED_API_KEY: KEY, BRIEF_HISTORY_DIR: out }, calls = [];
   const r = await B.run(env, ['--months=24'], fredFetch(calls)); assert.strictEqual(r.code, 0);
-  const files = fs.readdirSync(out).sort(); assert.strictEqual(files.length, 24); assert.strictEqual(files[0], '2024-12.json'); assert.strictEqual(files[23], '2026-11.json');
+  assert.ok(fs.existsSync(path.join(out, 'index.json')), 'index.json written'); const files = fs.readdirSync(out).filter(n => n !== 'index.json').sort(); assert.strictEqual(files.length, 24); assert.strictEqual(files[0], '2024-12.json'); assert.strictEqual(files[23], '2026-11.json');
   for (const f of files) { const j = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')); assert.deepStrictEqual(validateHistory(j), []); assert.ok(fs.statSync(path.join(out, f)).size < 8000); assert.ok(!JSON.stringify(j).includes(KEY)); }
   const oct = JSON.parse(fs.readFileSync(path.join(out, '2026-10.json'), 'utf8')).entries;
   assert.ok(oct.some(e => e.title === 'Unemployment Rate' && e.period === '2026-10' && e.actual === '4.4%' && e.previous === '4.3%'));
