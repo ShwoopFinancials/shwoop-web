@@ -47,7 +47,9 @@
     if(!sel||!V)return Promise.resolve();
     if(V.arrows)V.arrows(days);
     var months=[],cache={},token=0,cur='',quiet=false,autoOpen=true;
-    function say(t){msg.textContent=t;}
+    var mText='',jText='';
+    function paintMsg(){msg.textContent=(jText?jText+" ":"")+mText;}
+    function say(t){mText=t;paintMsg();}
     function getJson(path){return fetchFn(path,{cache:'no-store'}).then(function(r){if(!r.ok)return {missing:true};return r.json().then(function(j){return {json:j};},function(){return {bad:true};});},function(){return {missing:true};});}
     function load(key){
       if(cache[key])return Promise.resolve(cache[key]);
@@ -84,7 +86,7 @@
       if(autoOpen&&firstB&&firstB.click){quiet=true;firstB.click();quiet=false;}
     }
     function go(key){
-      var t=++token,i=months.indexOf(key);cur=key;sel.value=key;var jp0=$('jump'),jm0=$('jump-msg');if(histOn()){if(jp0)jp0.value='';if(jm0)jm0.textContent='';}
+      var t=++token,i=months.indexOf(key);cur=key;sel.value=key;var jp0=$('jump'),jm0=$('jump-msg');if(histOn()){if(jp0)jp0.value='';if(jm0)jm0.textContent='';jText='';}
       prev.disabled=i>=months.length-1;next.disabled=i<=0; // previous = earlier month, next = later month
       days.textContent='';detail.textContent='';say('Loading '+monthName(key)+'…');
       return load(key).then(function(res){if(t===token)showMonth(key,res);});
@@ -93,7 +95,7 @@
     prev.addEventListener('click',function(){var i=months.indexOf(cur);if(i<months.length-1){var p=go(months[i+1]);if(prev.disabled&&sel.focus)sel.focus();return p;}});
     next.addEventListener('click',function(){var i=months.indexOf(cur);if(i>0){var p=go(months[i-1]);if(next.disabled&&sel.focus)sel.focus();return p;}});
     function histOn(){var hs=$('history');return !!(hs&&!hs.hidden);}
-    function jsay(t){var jm=$('jump-msg');if(jm)jm.textContent=t||'';}
+    function jsay(t){jText=t||'';paintMsg();}
     function satAfter(v){var u=new Date(Date.UTC(+v.slice(0,4),+v.slice(5,7)-1,+v.slice(8,10)));u.setUTCDate(u.getUTCDate()+((6-u.getUTCDay()+7)%7));return u.toISOString().slice(0,10);}
     function longDay(k){return MS[+k.slice(5,7)-1]+' '+(+k.slice(8,10))+', '+k.slice(0,4);}
     function jumpTo(v){

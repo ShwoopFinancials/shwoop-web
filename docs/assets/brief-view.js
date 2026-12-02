@@ -5,7 +5,7 @@
   var V={
     EYEBROW:"Today's brief",
     TITLES:{cal:'Economic calendar',past:'Past days'},SEG:[['today','Today'],['week','This week'],['past','Past']],FILTERS:['All','High'],
-    SUBS:{cal:'US events. All times are Central (CT). Agencies often quote Eastern time, so 8:30 a.m. ET shows here as 7:30 a.m. CT.',past:'Official figures for earlier weeks and months. Pick a month, then a report.'},
+    SUBS:{cal:'US events. All times are Central (CT). Agencies often quote Eastern time, so 8:30 a.m. ET shows here as 7:30 a.m. CT.',past:'Official figures for earlier weeks and months. Pick a date above, then a week.'},
     COLS:[['time','Time'],['title','Event'],['impact','Impact (our rating)'],['actual','Actual'],['forecast','Forecast'],['previous','Previous']],
     HIST_KEY:'Previous is the figure from the period before. For GDP it is the prior quarter, not the earlier estimate. K = thousand, M = million, m/m = change from the prior month, q/q ann. = quarterly change at an annual rate.',
     HIST_KEY2:'Past figures are the latest revised values from FRED and may differ from the first release. Some months can be incomplete, for example during the 2025 government shutdown. These lists are for reference. They are not a trading platform.',
