@@ -1,10 +1,10 @@
 {
   "source": "official",
-  "generatedAt": "2026-12-02T02:23:23.334Z",
+  "generatedAt": "2026-12-02T14:13:46.015Z",
   "note": "Official-source schedule (Fed, BLS, BEA, DOL rule). Forecasts not provided. Earnings optional.",
   "sources": {
-    "bea": "ok",
     "bls_ics": "ok",
+    "bea": "ok",
     "fed": "ok",
     "bls_api_v1": "ok"
   },
