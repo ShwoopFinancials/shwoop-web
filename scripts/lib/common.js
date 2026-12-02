@@ -31,4 +31,7 @@ function decodeEntities(s) {
     .replace(/&#39;/g, "'").replace(/&#10;/g, ' ').replace(/&amp;/g, '&').replace(/<[^>]+>/g, '').trim();
 }
 
-module.exports = { UA, zonedToDate, IMPACT_RULES, rateImpact, decodeEntities };
+// Central (America/Chicago) calendar date YYYY-MM-DD of an instant; DST-safe.
+function centralDate(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+
+module.exports = { centralDate, UA, zonedToDate, IMPACT_RULES, rateImpact, decodeEntities };

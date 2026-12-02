@@ -1,19 +1,24 @@
-# Refreshes docs/data/brief.json every day from official sources (Fed, BLS, BEA) and commits ONLY that one data file to main.
-# PROPOSED CHANGES vs the current file:
-#  (a) gate window 06:00-09:59 Central (tolerates late cron) and skips if the file was already refreshed today (Central date);
-#  (b) fewer than 5 events is a warning, not a failure (holiday weeks); zero events, wrong source or a stale timestamp still fail;
-#  (c) writes docs/data/brief.json, the path GitHub Pages serves (the page fetches data/brief.json relative to the site root);
-#  (d) asks Pages for a build after the push (UNVERIFIED whether a GITHUB_TOKEN push triggers one by itself);
-#  (e) post-run check curls the live URL and compares generatedAt.
+# Refreshes docs/data/brief.json (+ docs/data/archive/*) from official sources (Fed, BLS, BEA, DOL rule) and commits ONLY those data files to main.
+# Two jobs in one workflow, both gated in Central time (GitHub cron is UTC only and ignores DST, so both UTC offsets are scheduled):
+#  DAILY   06:00-09:59 CT, once per Central day: scripts/fetch-official.js (schedule + previous + any actual already out) and the day's archive file.
+#  WINDOW  weekdays 07:00-10:59 CT: scripts/refresh-actuals.js. It exits in seconds unless an event is due or was due in the last 2 hours with no actual yet;
+#          then it makes ONE keyless BLS API v1 query (limit 25/day), fills matching actuals and updates the day's archive.
+# Failures: a source problem makes the daily job fail loudly (email) but never overwrites good data; the window job fails soft (exit 0, files untouched).
 name: refresh-brief
 on:
   schedule:
-    # UTC only, no DST. 06:00 Central = 12:00 UTC (CST) or 11:00 UTC (CDT). Extra hourly slots give retries if a run is dropped or late;
-    # the gate keeps only runs inside 06:00-09:59 Central and skips once today's file exists.
+    # DAILY: 06:00 Central = 11:00 UTC (CDT) or 12:00 UTC (CST); later hourly slots are retries if a run is dropped (gate: once per day).
     - cron: '0 11 * * *'
     - cron: '0 12 * * *'
     - cron: '0 13 * * *'
     - cron: '0 14 * * *'
+    # WINDOW, every 15 min Mon-Fri 07:25-09:40 CT, in UTC for BOTH offsets (CDT = UTC-5 -> 12:25-14:40; CST = UTC-6 -> 13:25-15:40).
+    # The three lines together are the union of both offsets; slots outside the Central window exit immediately at the gate.
+    - cron: '25,40,55 12,13 * * 1-5'
+    - cron: '10,25,40,55 13,14 * * 1-5'
+    - cron: '10,25,40 14,15 * * 1-5'
+    # CATCH-UP about an hour after the window (10:45 CDT / 10:45 CST) in case a window run was dropped or delayed.
+    - cron: '45 15,16 * * 1-5'
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -27,42 +32,53 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2 (pinned to an exact commit)
         with:
           persist-credentials: false
-      - name: gate (06:00-09:59 Central, and not already refreshed today)
+      - name: "gate (daily 06:00-09:59 CT once a day; window weekdays 07:00-10:59 CT)"
         id: gate
         run: |
-          H=$(TZ=America/Chicago date +%H)
+          H=$((10#$(TZ=America/Chicago date +%H)))
+          DOW=$(TZ=America/Chicago date +%u)
           TODAY=$(TZ=America/Chicago date +%F)
           LAST=""
           if [ -f docs/data/brief.json ]; then
             LAST=$(node -e "const d=require('./docs/data/brief.json');console.log(new Date(d.generatedAt).toLocaleDateString('en-CA',{timeZone:'America/Chicago'}))" 2>/dev/null || true)
           fi
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then echo "go=true" >> "$GITHUB_OUTPUT"
-          elif [ "$((10#$H))" -ge 6 ] && [ "$((10#$H))" -le 9 ] && [ "$LAST" != "$TODAY" ]; then echo "go=true" >> "$GITHUB_OUTPUT"
-          else echo "go=false" >> "$GITHUB_OUTPUT"; echo "skipping: hour=$H last=$LAST today=$TODAY"; fi
+          DAILY=false; WINDOW=false
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then DAILY=true; WINDOW=true
+          else
+            if [ "$H" -ge 6 ] && [ "$H" -le 9 ] && [ "$LAST" != "$TODAY" ]; then DAILY=true; fi
+            if [ "$DOW" -le 5 ] && [ "$H" -ge 7 ] && [ "$H" -le 10 ]; then WINDOW=true; fi
+          fi
+          echo "daily=$DAILY" >> "$GITHUB_OUTPUT"; echo "window=$WINDOW" >> "$GITHUB_OUTPUT"
+          echo "hour=$H dow=$DOW last=$LAST today=$TODAY daily=$DAILY window=$WINDOW"
       - name: run pipeline tests (no network)
-        if: steps.gate.outputs.go == 'true'
+        if: steps.gate.outputs.daily == 'true'
         run: node --test tests/pipeline/*.test.js
-      - name: fetch official data
-        if: steps.gate.outputs.go == 'true'
+      - name: fetch official data (daily)
+        if: steps.gate.outputs.daily == 'true'
         env:
           BRIEF_OUT_DIR: docs/data
         run: node scripts/fetch-official.js
-      - name: sanity check before publishing
-        if: steps.gate.outputs.go == 'true'
+      - name: sanity check before publishing (daily)
+        if: steps.gate.outputs.daily == 'true'
         run: |
           node -e "const d=require('./docs/data/brief.json');const age=Date.now()-Date.parse(d.generatedAt);if(d.source!=='official'||!Array.isArray(d.events)||d.events.length<1||!(age>=0&&age<6e5)){console.error('sanity check failed');process.exit(1)}if(d.events.length<5)console.log('::warning::only '+d.events.length+' events (holiday week?)');console.log('ok',d.events.length,'events')"
-      - name: commit the data file only (the only step that receives the token)
+      - name: fill actuals (window; exits in seconds if nothing is due; fails soft)
+        if: steps.gate.outputs.window == 'true'
+        env:
+          BRIEF_OUT_DIR: docs/data
+        run: node scripts/refresh-actuals.js
+      - name: commit the data files only (the only step that receives the token)
         id: commit
-        if: steps.gate.outputs.go == 'true'
+        if: steps.gate.outputs.daily == 'true' || steps.gate.outputs.window == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          git add docs/data/brief.json
+          git add docs/data/brief.json docs/data/archive
           if git diff --cached --quiet; then echo "unchanged"; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "shwoop-bot"
           git config user.email "shwoop@shwoop.live"
-          git commit -m "Refresh brief data $(TZ=America/Chicago date +%F)"
+          git commit -m "Refresh brief data $(TZ=America/Chicago date '+%F %H:%M') CT"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" HEAD:main
           echo "pushed=true" >> "$GITHUB_OUTPUT"
       - name: ask Pages for a build (UNVERIFIED that a GITHUB_TOKEN push triggers one itself)
@@ -70,12 +86,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "::warning::could not request a Pages build; relying on the push"
-      - name: post-run check (live URL serves today's file)
+      - name: post-run check (live URL serves the file we just committed)
         if: steps.commit.outputs.pushed == 'true'
         run: |
-          WANT=$(node -e "console.log(require('./docs/data/brief.json').generatedAt)")
+          STAMP="const d=require('./docs/data/brief.json');console.log(d.actualsUpdatedAt||d.generatedAt)"
+          WANT=$(node -e "$STAMP")
           for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            GOT=$(curl -fsS -H 'Cache-Control: no-cache' "https://shwoop.live/data/brief.json?cb=$(date +%s)" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{try{console.log(JSON.parse(s).generatedAt)}catch(e){console.log('')}})" || true)
+            GOT=$(curl -fsS -H 'Cache-Control: no-cache' "https://shwoop.live/data/brief.json?cb=$(date +%s)" | node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{try{const d=JSON.parse(s);console.log(d.actualsUpdatedAt||d.generatedAt)}catch(e){console.log('')}})" || true)
             if [ "$GOT" = "$WANT" ]; then echo "live file matches ($GOT)"; exit 0; fi
             sleep 30
           done

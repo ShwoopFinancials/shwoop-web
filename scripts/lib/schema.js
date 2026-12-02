@@ -1,0 +1,40 @@
+'use strict';
+// Small hand-written validators (no dependencies). Return a list of problems; [] means valid.
+const isStr = v => typeof v === 'string', isNullStr = v => v === null || isStr(v);
+function eventErrors(e, i) {
+  const p = 'events[' + i + ']', er = [];
+  if (!e || typeof e !== 'object') return [p + ' not an object'];
+  if (!isStr(e.title) || !e.title) er.push(p + '.title');
+  if (e.country !== 'USD') er.push(p + '.country');
+  if (!isStr(e.date) || isNaN(Date.parse(e.date))) er.push(p + '.date');
+  if (!/^(High|Medium|Low)$/.test(e.impact)) er.push(p + '.impact');
+  ['forecast', 'previous', 'actual'].forEach(k => { if (!isNullStr(e[k])) er.push(p + '.' + k + ' must be string|null'); });
+  if (e.forecast !== null) er.push(p + '.forecast must be null (no licensed data)');
+  if (!isStr(e.source)) er.push(p + '.source');
+  return er;
+}
+function validateBrief(j) {
+  if (!j || typeof j !== 'object') return ['not an object'];
+  const er = [];
+  if (j.source !== 'official') er.push('source');
+  if (!isStr(j.generatedAt) || isNaN(Date.parse(j.generatedAt))) er.push('generatedAt');
+  if (j.actualsUpdatedAt !== undefined && (!isStr(j.actualsUpdatedAt) || isNaN(Date.parse(j.actualsUpdatedAt)))) er.push('actualsUpdatedAt');
+  if (!Array.isArray(j.events)) return er.concat('events');
+  j.events.forEach((e, i) => er.push(...eventErrors(e, i)));
+  return er;
+}
+function validateArchive(j) {
+  if (!j || typeof j !== 'object') return ['not an object'];
+  const er = [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(j.date)) er.push('date');
+  if (j.source !== 'official') er.push('source');
+  if (!isStr(j.generatedAt) || isNaN(Date.parse(j.generatedAt))) er.push('generatedAt');
+  if (!Array.isArray(j.events)) return er.concat('events');
+  j.events.forEach((e, i) => er.push(...eventErrors(e, i)));
+  return er;
+}
+function validateIndex(j) {
+  const d = j && j.dates;
+  return Array.isArray(d) && d.every((x, i) => /^\d{4}-\d{2}-\d{2}$/.test(x) && (!i || d[i - 1] < x)) ? [] : ['index.dates must be sorted unique YYYY-MM-DD'];
+}
+module.exports = { validateBrief, validateArchive, validateIndex };

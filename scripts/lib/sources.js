@@ -3,7 +3,7 @@ const { zonedToDate, rateImpact, decodeEntities } = require('./common');
 
 const ev = (title, date, source, extra) => Object.assign({
   title, country: 'USD', date: date.toISOString(), impact: rateImpact(title),
-  forecast: null, previous: null, source }, extra || {});
+  forecast: null, previous: null, actual: null, source }, extra || {});
 
 // ---- Fed: https://www.federalreserve.gov/json/calendar.json (ET times)
 function parseFed(raw) {
@@ -120,4 +120,9 @@ function assessSources(counts, status) {
   return { ok: true, warnings };
 }
 
-module.exports = { assessSources, parseFed, parseBlsIcs, parseBeaHtml, claimsEvents, previousFromBls, SERIES, isHoliday };
+// Every title this pipeline can emit. Fixed titles are exact; Fed titles come from the Fed calendar and must match FED_TITLE.
+const KNOWN_TITLES = ['Nonfarm Payrolls', 'Unemployment Rate', 'CPI', 'PPI', 'JOLTS Job Openings', 'Employment Cost Index', 'GDP (Advance Estimate)', 'GDP (Second Estimate)', 'GDP (Third Estimate)', 'PCE / Personal Income and Outlays', 'Initial Jobless Claims'];
+const FED_TITLE = /^(FOMC (Meeting|Minutes|Press Conference)$|(Speech|Testimony|Discussions?|Panel Discussion|Lecture|Webstream|Roundtable|Fed Listens Event)\s*-{1,2}\s*\S)/i;
+const isKnownTitle = t => KNOWN_TITLES.includes(t) || FED_TITLE.test(String(t).trim());
+
+module.exports = { assessSources, parseFed, parseBlsIcs, parseBeaHtml, claimsEvents, previousFromBls, SERIES, isHoliday, KNOWN_TITLES, FED_TITLE, isKnownTitle };

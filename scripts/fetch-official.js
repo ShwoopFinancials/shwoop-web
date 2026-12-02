@@ -7,6 +7,9 @@ const fs = require('fs'), path = require('path');
 const { UA } = require('./lib/common');
 const S = require('./lib/sources');
 const { fetchEarnings } = require('./lib/earnings');
+const A = require('./lib/actual');
+const { validateBrief } = require('./lib/schema');
+const { archiveDay } = require('./lib/archive');
 
 const dry = process.argv.includes('--dry-run');
 const daysArg = process.argv.find(a => a.startsWith('--days='));
@@ -33,13 +36,13 @@ async function main() {
     get('bea', 'https://www.bea.gov/news/schedule'),
     get('bls_api_v1', 'https://api.bls.gov/publicAPI/v1/timeseries/data/', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ seriesid: Object.values(S.SERIES), startyear: String(now.getFullYear() - 1), endyear: String(now.getFullYear()) }) })
+      body: JSON.stringify({ seriesid: A.SERIES_IDS, startyear: String(now.getFullYear() - 1), endyear: String(now.getFullYear()) }) })
   ]);
   const counts = {};
   const tryParse = (name, raw, fn) => { if (!raw) { counts[name] = 0; return; } try { const r = fn(raw); counts[name] = r.length; events = events.concat(r); } catch (e) { counts[name] = 0; status[name] = 'parse failed: ' + e.message; } };
   tryParse('fed', fed, S.parseFed); tryParse('bls_ics', ics, S.parseBlsIcs); tryParse('bea', bea, S.parseBeaHtml);
   events = events.concat(S.claimsEvents(fromS, toS));
-  if (bls) { try { const prev = S.previousFromBls(JSON.parse(bls)); events.forEach(e => { if (prev[e.title]) e.previous = prev[e.title]; }); } catch (e) { status.bls_api_v1 = 'parse failed'; } }
+  if (bls) { try { A.applyBls(events, JSON.parse(bls), now); } catch (e) { status.bls_api_v1 = 'parse failed'; } }
   events = events.filter(e => e.date >= from.toISOString() && e.date <= to.toISOString()).sort((a, b) => a.date.localeCompare(b.date));
   const seen = new Set(); events = events.filter(e => { const k = e.title + e.date; if (seen.has(k)) return false; seen.add(k); return true; });
   let earnings = [];
@@ -48,10 +51,13 @@ async function main() {
   verdict.warnings.forEach(w => { console.warn('WARNING:', w); });
   if (!verdict.ok) { console.error('REFUSING to write data/brief.json: ' + verdict.reason + ' (existing file left untouched)'); process.exit(2); }
   const out = { source: 'official', generatedAt: now.toISOString(), note: 'Official-source schedule (Fed, BLS, BEA, DOL rule). Forecasts not provided. Earnings optional.', sources: status, counts, warnings: verdict.warnings, events, earnings };
+  const bad = validateBrief(out); if (bad.length) { console.error('REFUSING to write: invalid brief: ' + bad.slice(0, 5).join('; ')); process.exit(2); }
   if (dry) { console.log(JSON.stringify({ status, eventCount: events.length, sample: events.slice(0, 5), earnings: earnings.length }, null, 2)); return; }
   const f = path.join(process.env.BRIEF_OUT_DIR ? path.resolve(process.env.BRIEF_OUT_DIR) : path.join(__dirname, '..', 'data'), 'brief.json');
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, JSON.stringify(out, null, 2));
+  const arch = archiveDay(path.dirname(f), out, now);
+  console.log('archive', arch.file, arch.changed ? 'written' : 'unchanged');
   console.log('wrote', f, events.length, 'events', JSON.stringify(status));
 }
 main().catch(e => { console.error(e); process.exit(1); });
