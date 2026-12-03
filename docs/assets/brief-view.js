@@ -5,15 +5,15 @@
   var V={
     EYEBROW:"Today's brief",
     TITLES:{cal:'Economic calendar',past:'Past days'},SEG:[['today','Today'],['week','This week'],['past','Past']],FILTERS:['All','High'],
-    SUBS:{cal:'US events. All times are Central (CT). Agencies often quote Eastern time, so 8:30 a.m. ET shows here as 7:30 a.m. CT.',past:'Official figures for earlier weeks and months. Pick a date above, then a week.'},
+    SUBS:{cal:'US events. All times are Central (CT). Agencies often quote Eastern time, so 8:30 a.m. ET shows here as 7:30 a.m. CT.',past:'Official figures for earlier releases. Pick a date above, then a release day.'},
     COLS:[['time','Time'],['title','Event'],['impact','Impact (our rating)'],['actual','Actual'],['forecast','Forecast'],['previous','Previous']],
-    HIST_KEY:'Previous is the figure from the period before. For GDP it is the prior quarter, not the earlier estimate. K = thousand, M = million, m/m = change from the prior month, q/q ann. = quarterly change at an annual rate.',
+    HIST_KEY:'Previous is the figure from the period before. For GDP it is the prior quarter, not the earlier estimate. K = thousand, M = million, B = billion dollars, m/m = change from the prior month, q/q ann. = quarterly change at an annual rate. Housing Starts are homes at an annual rate.',
     HIST_KEY2:'Past figures are the latest revised values from FRED and may differ from the first release. Some months can be incomplete, for example during the 2025 government shutdown. These lists are for reference. They are not a trading platform.',
     SAMPLE_LABEL:'Made-up sample data, for illustration only.'
   };
   // Forecast and Actual columns exist only when at least one shown event has that value.
   V.columns=function(evs){return V.COLS.filter(function(c){return c[0]!=='actual'&&c[0]!=='forecast'||evs.some(function(e){return e[c[0]];});});};
-  // Past-days columns: no release times exist in the history files, so Time is left out; Actual/Previous only when a value exists.
+  // Past-days columns: release times are not in the history files, so Time is left out; Actual/Previous only when a value exists.
   V.histCols=function(evs,period){var keep={title:1,impact:1,actual:1,previous:1},has=function(k){return evs.some(function(e){return e[k]&&(k!=='impact'||e[k]!=='—');});};return (period?[['title','Event'],['period','For period']]:[]).concat(V.COLS.filter(function(c){return keep[c[0]]&&(!period||c[0]!=='title')&&(c[0]==='title'||has(c[0]));}));};
   V.KEY_BASE='Previous is the figure from the period before. For GDP it is the prior quarter, not the earlier estimate.';
   // GDP estimates (Advance, Second, Third) are revised, so their Previous cell says which period it is.
