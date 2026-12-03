@@ -100,7 +100,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.probe == true
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-        run: node scripts/backfill-history.js --months=24 --probe
+        run: node scripts/backfill-history.js --months=24 --probe --dump
       - name: commit the data files only (the only step that receives the token)
         id: commit
         if: steps.gate.outputs.daily == 'true' || steps.gate.outputs.window == 'true' || (github.event_name == 'workflow_dispatch' && inputs.backfill == true)
