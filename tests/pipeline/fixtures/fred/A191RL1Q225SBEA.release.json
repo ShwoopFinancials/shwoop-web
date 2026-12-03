@@ -1,0 +1,59 @@
+{
+ "_note": "Test fixture in the FRED series/observations response shape. Values are SYNTHETIC test data (not real FRED values); structure and units mirror the real series. Release dates (realtime_start, output_type=4) are SYNTHETIC too.",
+ "realtime_start": "1776-07-04",
+ "realtime_end": "9999-12-31",
+ "observation_start": "2024-10-01",
+ "observation_end": "2026-07-01",
+ "units": "lin",
+ "count": 8,
+ "observations": [
+  {
+   "realtime_start": "2025-01-29",
+   "realtime_end": "9999-12-31",
+   "date": "2024-10-01",
+   "value": "1.5"
+  },
+  {
+   "realtime_start": "2025-04-29",
+   "realtime_end": "9999-12-31",
+   "date": "2025-01-01",
+   "value": "1.8"
+  },
+  {
+   "realtime_start": "2025-07-29",
+   "realtime_end": "9999-12-31",
+   "date": "2025-04-01",
+   "value": "2.1"
+  },
+  {
+   "realtime_start": "2025-10-29",
+   "realtime_end": "9999-12-31",
+   "date": "2025-07-01",
+   "value": "2.4"
+  },
+  {
+   "realtime_start": "2026-01-29",
+   "realtime_end": "9999-12-31",
+   "date": "2025-10-01",
+   "value": "2.7"
+  },
+  {
+   "realtime_start": "2026-04-29",
+   "realtime_end": "9999-12-31",
+   "date": "2026-01-01",
+   "value": "3.0"
+  },
+  {
+   "realtime_start": "2026-07-29",
+   "realtime_end": "9999-12-31",
+   "date": "2026-04-01",
+   "value": "3.3"
+  },
+  {
+   "realtime_start": "2026-10-29",
+   "realtime_end": "9999-12-31",
+   "date": "2026-07-01",
+   "value": "3.6"
+  }
+ ]
+}

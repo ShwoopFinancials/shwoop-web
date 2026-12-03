@@ -14,7 +14,7 @@ const fredFetch = (calls, drop) => async (url) => {
   calls.push(url);
   if (!/^https:\/\/api\.stlouisfed\.org\/fred\/series\/observations\?/.test(url)) throw new Error('unexpected url');
   const id = /series_id=([A-Z0-9]+)/.exec(url)[1]; if (drop && drop.includes(id)) return { ok: false, status: 500 };
-  return { ok: true, json: async () => fx(id) };
+  return { ok: true, json: async () => /output_type=4/.test(url) ? fx(id + '.release') : fx(id) };
 };
 const BLS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/bls-v1-actual.json'), 'utf8'));
 const withObs = (id, date, value) => { const c = clone(DATA); c[id].observations.push({ date, value }); return c; };
@@ -96,8 +96,9 @@ test('soft-fail: FRED down -> falls back to BLS; both down -> files untouched, n
 test('backfill --recent: current + previous month only, one call per series, idempotent, updates index, quiet skip without a key', async () => {
   const out = tmp(), calls = [], env = { BRIEF_NOW: '2026-12-02T12:00:00Z', FRED_API_KEY: KEY, BRIEF_HISTORY_DIR: out };
   const r = await B.run(env, ['--recent'], fredFetch(calls)); assert.strictEqual(r.code, 0);
-  assert.strictEqual(calls.length, F.FRED_IDS.length, 'about 12 calls: one per series'); assert.ok(calls.length <= 14);
-  const files = fs.readdirSync(out).filter(n => n !== 'index.json').sort(); assert.ok(files.length >= 1 && files.length <= 2 && files.every(f => /^2026-1[12]\.json$/.test(f)), files.join());
+  assert.strictEqual(calls.length, 2 * F.HISTORY_IDS.length, 'two calls per series: values + release dates'); assert.ok(calls.length <= 30);
+  assert.strictEqual(calls.filter(u => /output_type=4&realtime_start=1776-07-04&realtime_end=9999-12-31/.test(u)).length, F.HISTORY_IDS.length); assert.strictEqual(calls.filter(u => /output_type=4/.test(u) === false && /realtime_/.test(u)).length, 0, 'value calls use the latest vintage (no realtime params)');
+  const files = fs.readdirSync(out).filter(n => n !== 'index.json').sort(); assert.ok(files.length >= 1 && files.length <= 3 && files.every(f => /^2026-1[0-2]\.json$/.test(f)), files.join());
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(out, 'index.json'), 'utf8')).months, files.map(f => f.slice(0, 7)));
   const a = fs.readdirSync(out).map(n => fs.readFileSync(path.join(out, n), 'utf8'));
   const r2 = await B.run(Object.assign({}, env, { BRIEF_NOW: '2026-12-02T18:00:00Z' }), ['--recent'], fredFetch([])); assert.match(r2.msg, /0 month files written/);
@@ -110,13 +111,41 @@ test('history backfill: dry-run from fixtures writes nothing; real run writes va
   assert.strictEqual(dry.code, 0); assert.match(dry.msg, /nothing written/);
   const out = tmp(), env = { BRIEF_NOW: NOW, FRED_API_KEY: KEY, BRIEF_HISTORY_DIR: out }, calls = [];
   const r = await B.run(env, ['--months=24'], fredFetch(calls)); assert.strictEqual(r.code, 0);
-  assert.ok(fs.existsSync(path.join(out, 'index.json')), 'index.json written'); const files = fs.readdirSync(out).filter(n => n !== 'index.json').sort(); assert.strictEqual(files.length, 24); assert.strictEqual(files[0], '2024-12.json'); assert.strictEqual(files[23], '2026-11.json');
+  assert.ok(fs.existsSync(path.join(out, 'index.json')), 'index.json written'); const files = fs.readdirSync(out).filter(n => n !== 'index.json').sort(); assert.strictEqual(files[0], '2024-12.json'); assert.strictEqual(files[files.length - 1], '2026-12.json', 'filed by RELEASE month: Dec 1 JOLTS');
   for (const f of files) { const j = JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')); assert.deepStrictEqual(validateHistory(j), []); assert.ok(fs.statSync(path.join(out, f)).size < 8000); assert.ok(!JSON.stringify(j).includes(KEY)); }
-  const oct = JSON.parse(fs.readFileSync(path.join(out, '2026-10.json'), 'utf8')).entries;
-  assert.ok(oct.some(e => e.title === 'Unemployment Rate' && e.period === '2026-10' && e.actual === '4.4%' && e.previous === '4.3%'));
-  assert.ok(oct.some(e => e.title === 'JOLTS Job Openings' && e.actual === '7.74M'));
-  assert.ok(!oct.some(e => e.period !== '2026-10' && !/^2026-10-/.test(e.period)));
+  const nov = JSON.parse(fs.readFileSync(path.join(out, '2026-11.json'), 'utf8')).entries, dec = JSON.parse(fs.readFileSync(path.join(out, '2026-12.json'), 'utf8')).entries;
+  assert.ok(nov.some(e => e.title === 'Unemployment Rate' && e.period === '2026-10' && e.released === '2026-11-06' && e.actual === '4.4%' && e.previous === '4.3%'));
+  assert.ok(dec.some(e => e.title === 'JOLTS Job Openings' && e.period === '2026-10' && e.released === '2026-12-01' && e.actual === '7.74M'));
+  assert.ok(nov.some(e => e.title === 'Initial Jobless Claims' && e.period === '2026-10-31' && e.released === '2026-11-05'), 'claims released the Thursday after the week ends');
+  assert.ok(nov.every(e => e.released ? e.released.slice(0, 7) === '2026-11' : e.period.slice(0, 7) === '2026-11'), 'file month = release month (or reference month without a release date)');
+  assert.ok(nov.some(e => e.title === 'Retail Sales' && e.released === '2026-11-16' && /% m\/m$/.test(e.actual)));
   const r2 = await B.run(Object.assign({}, env, { BRIEF_NOW: '2026-12-02T18:00:00Z' }), ['--months=24'], fredFetch([])); assert.match(r2.msg, /0 month files written/);
   const e2 = tmp(), nokey = await B.run({ BRIEF_NOW: NOW, BRIEF_HISTORY_DIR: e2 }, [], fredFetch([])); assert.strictEqual(nokey.code, 2); assert.deepStrictEqual(fs.readdirSync(e2), []);
   const part = await B.run({ BRIEF_NOW: NOW, FRED_API_KEY: KEY, BRIEF_HISTORY_DIR: e2 }, [], fredFetch([], ['ICSA'])); assert.strictEqual(part.code, 2); assert.deepStrictEqual(fs.readdirSync(e2), []);
 });
+
+test('new history series: formats (m/m %, 1.31M, -$78.0B) and impact ratings; live schedule mapping unchanged', () => {
+  const S = F.FRED_HISTORY_EXTRA, mk = vals => ({ '2026-09': vals[0], '2026-10': vals[1] });
+  assert.strictEqual(F.fmt(S['Retail Sales'], mk([700000, 701400]), '2026-10'), '0.2% m/m');
+  assert.strictEqual(F.fmt(S['Housing Starts'], mk([1280, 1310]), '2026-10'), '1.31M');
+  assert.strictEqual(F.fmt(S['Trade Balance'], mk([-72500, -78012]), '2026-10'), '-$78.0B');
+  assert.strictEqual(F.fmt(S['Trade Balance'], mk([-72500, 5000]), '2026-10'), '+$5.0B');
+  assert.deepStrictEqual(Object.keys(S).map(t => require('../../scripts/lib/common').rateImpact(t)), ['Medium', 'Medium', 'Low', 'Medium', 'Low']);
+  assert.ok(F.FRED_IDS.every(id => !Object.values(S).some(s => s.id === id)) && F.FRED_IDS.length === 8, 'FRED_IDS (live fetch) untouched');
+  assert.ok(Object.keys(S).every(t => !F.FRED_ACTUAL[t]));
+});
+test('history: release dates come from output_type=4 data; implausible ones are dropped; files are re-keyed by release month (old reference-month entries move)', () => {
+  const NOW = new Date('2026-12-02T12:00:00Z'), rel = Object.fromEntries(F.HISTORY_IDS.map(id => [id, fx(id + '.release')]));
+  const by = B.buildHistory(DATA2(), NOW, 24, rel), cpi = Object.values(by).flat().filter(e => e.title === 'CPI' && e.period === '2026-10');
+  assert.strictEqual(cpi.length, 1); assert.strictEqual(cpi[0].released, '2026-11-13'); assert.ok(by['2026-11'].includes(cpi[0]));
+  const bad = clone(rel); bad.CPIAUCSL.observations.forEach(o => { o.realtime_start = '2013-05-01'; }); // bulk-load date, far from the period
+  const by2 = B.buildHistory(DATA2(), NOW, 24, bad), c2 = Object.values(by2).flat().find(e => e.title === 'CPI' && e.period === '2026-10');
+  assert.strictEqual(c2.released, undefined); assert.ok(by2['2026-10'].includes(c2), 'no usable release day: stays in the reference month (monthly group)');
+  const none = B.buildHistory(DATA2(), NOW, 24), c3 = Object.values(none).flat().find(e => e.title === 'CPI' && e.period === '2026-10'); assert.strictEqual(c3.released, undefined);
+  const dir = tmp(); B.writeMonths(dir, none, NOW); assert.ok(JSON.parse(fs.readFileSync(path.join(dir, '2026-10.json'), 'utf8')).entries.some(e => e.title === 'CPI' && e.period === '2026-10'));
+  B.writeMonths(dir, by, NOW);
+  assert.ok(!JSON.parse(fs.readFileSync(path.join(dir, '2026-10.json'), 'utf8')).entries.some(e => e.title === 'CPI' && e.period === '2026-10'), 'moved out of the old month file');
+  assert.ok(JSON.parse(fs.readFileSync(path.join(dir, '2026-11.json'), 'utf8')).entries.some(e => e.title === 'CPI' && e.released === '2026-11-13'));
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')).months, fs.readdirSync(dir).filter(n => n !== 'index.json').map(n => n.slice(0, 7)).sort());
+});
+function DATA2() { return Object.fromEntries(F.HISTORY_IDS.map(id => [id, fx(id)])); }

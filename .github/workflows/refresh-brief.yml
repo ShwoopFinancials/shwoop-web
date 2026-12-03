@@ -25,6 +25,10 @@ on:
         description: 'Also run the FRED history backfill (~24 months) and commit docs/data/history/* (needs the FRED_API_KEY secret)'
         type: boolean
         default: false
+      probe:
+        description: 'Read-only check: real FRED calls (~26), prints per-series counts and sample release dates, writes and commits nothing'
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -39,6 +43,8 @@ jobs:
           persist-credentials: false
       - name: "gate (daily 06:00-09:59 CT once a day; window weekdays 07:00-10:59 CT)"
         id: gate
+        env:
+          PROBE: ${{ inputs.probe }}
         run: |
           H=$((10#$(TZ=America/Chicago date +%H)))
           DOW=$(TZ=America/Chicago date +%u)
@@ -48,7 +54,8 @@ jobs:
             LAST=$(node -e "const d=require('./docs/data/brief.json');console.log(new Date(d.generatedAt).toLocaleDateString('en-CA',{timeZone:'America/Chicago'}))" 2>/dev/null || true)
           fi
           DAILY=false; WINDOW=false
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then DAILY=true; WINDOW=true
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$PROBE" = "true" ]; then DAILY=false; WINDOW=false
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then DAILY=true; WINDOW=true
           else
             if [ "$H" -ge 6 ] && [ "$H" -le 9 ] && [ "$LAST" != "$TODAY" ]; then DAILY=true; fi
             if [ "$DOW" -le 5 ] && [ "$H" -ge 7 ] && [ "$H" -le 10 ]; then WINDOW=true; fi
@@ -89,6 +96,11 @@ jobs:
           BRIEF_HISTORY_DIR: docs/data/history
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: node scripts/backfill-history.js
+      - name: probe real FRED release dates (manual dispatch with probe=true only; writes nothing)
+        if: github.event_name == 'workflow_dispatch' && inputs.probe == true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: node scripts/backfill-history.js --months=24 --probe
       - name: commit the data files only (the only step that receives the token)
         id: commit
         if: steps.gate.outputs.daily == 'true' || steps.gate.outputs.window == 'true' || (github.event_name == 'workflow_dispatch' && inputs.backfill == true)

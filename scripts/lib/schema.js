@@ -37,7 +37,8 @@ function validateIndex(j) {
   const d = j && j.dates;
   return Array.isArray(d) && d.every((x, i) => /^\d{4}-\d{2}-\d{2}$/.test(x) && (!i || d[i - 1] < x)) ? [] : ['index.dates must be sorted unique YYYY-MM-DD'];
 }
-// data/history/YYYY-MM.json: past official values by REFERENCE period (no release times). Not served yet.
+// data/history/YYYY-MM.json: past official values. Optional entry.released (YYYY-MM-DD) = release day; the file month is then the RELEASE month.
+// Without 'released' the file month is the reference period's month (monthly group on the page).
 function validateHistory(j) {
   if (!j || typeof j !== 'object') return ['not an object'];
   const er = [];
@@ -49,7 +50,9 @@ function validateHistory(j) {
     const p = 'entries[' + i + ']';
     if (!e || !isStr(e.title) || !e.title) er.push(p + '.title');
     else {
-      if (!/^\d{4}-\d{2}(-\d{2})?$/.test(e.period) || e.period.slice(0, 7) !== j.month) er.push(p + '.period');
+      const realDay = s => isStr(s) && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+      if (e.released !== undefined) { if (!realDay(e.released) || e.released.slice(0, 7) !== j.month) er.push(p + '.released'); if (!/^\d{4}-\d{2}(-\d{2})?$/.test(e.period)) er.push(p + '.period'); } // file month = RELEASE month
+      else if (!/^\d{4}-\d{2}(-\d{2})?$/.test(e.period) || e.period.slice(0, 7) !== j.month) er.push(p + '.period');
       if (!isStr(e.actual) || !e.actual) er.push(p + '.actual');
       if (!isNullStr(e.previous)) er.push(p + '.previous');
       if (e.impact !== undefined && !/^(High|Medium|Low)$/.test(e.impact)) er.push(p + '.impact');

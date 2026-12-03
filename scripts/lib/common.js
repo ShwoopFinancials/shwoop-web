@@ -19,7 +19,7 @@ function zonedToDate(y, mo, d, h, mi, tz) {
 // Impact rating rules. First match wins.
 const IMPACT_RULES = [
   ['High', /nonfarm|employment situation|consumer price index|^cpi$|fomc meeting|press conference|personal income and outlays|\bpce\b|gdp \(advance/i],
-  ['Medium', /jobless claims|job openings|jolts|\bism\b|retail sales|producer price|^ppi$|unemployment rate|fomc minutes|speech|testimony|discussion|gdp \((second|third)|employment cost/i],
+  ['Medium', /jobless claims|job openings|jolts|\bism\b|retail sales|producer price|^ppi$|unemployment rate|fomc minutes|durable goods|industrial production|speech|testimony|discussion|gdp \((second|third)|employment cost/i],
 ];
 function rateImpact(title) {
   for (const [lvl, re] of IMPACT_RULES) if (re.test(title)) return lvl;

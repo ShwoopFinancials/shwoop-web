@@ -18,6 +18,15 @@ const FRED_ACTUAL = {
   'GDP (Third Estimate)': { id: 'A191RL1Q225SBEA', kind: 'gdp', per: 'quarter', lag: 1 },
   'PCE / Personal Income and Outlays': { id: 'PCEPI', kind: 'mm', per: 'month', lag: 1 } // headline PCE price index m/m
 };
+// History-only series (government sources: Census / Fed Board / BEA). NOT in FRED_ACTUAL or FRED_IDS, so the live schedule fetch is unchanged.
+const FRED_HISTORY_EXTRA = {
+  'Retail Sales': { id: 'RSAFS', kind: 'mm', per: 'month', lag: 1 },
+  'Industrial Production': { id: 'INDPRO', kind: 'mm', per: 'month', lag: 1 },
+  'Housing Starts': { id: 'HOUST', kind: 'houst', per: 'month', lag: 1 },
+  'Durable Goods Orders': { id: 'DGORDER', kind: 'mm', per: 'month', lag: 1 },
+  'Trade Balance': { id: 'BOPGSTB', kind: 'trade', per: 'month', lag: 2 }
+};
+const HISTORY_IDS = [...new Set([...Object.values(FRED_ACTUAL), ...Object.values(FRED_HISTORY_EXTRA)].map(s => s.id))];
 const FRED_IDS = [...new Set(Object.values(FRED_ACTUAL).map(s => s.id))];
 
 const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
@@ -48,6 +57,8 @@ function fmt(spec, s, key) {
   if (spec.kind === 'rate') return v.toFixed(1) + '%';
   if (spec.kind === 'gdp') return v.toFixed(1) + '% q/q ann.';
   if (spec.kind === 'level') return (v / 1000).toFixed(2) + 'M';
+  if (spec.kind === 'houst') return (v / 1000).toFixed(2) + 'M'; // thousands of homes, annual rate
+  if (spec.kind === 'trade') return (v < 0 ? '-$' : '+$') + (Math.abs(v) / 1000).toFixed(1) + 'B'; // millions of dollars
   if (spec.kind === 'claims') return Math.round(v / 1000) + 'K';
   const p = s[before(spec, key)]; if (p === undefined || p === 0) return null;
   if (spec.kind === 'change') { const c = v - p; return (c >= 0 ? '+' : '-') + Math.abs(Math.round(c)) + 'K'; }
@@ -83,4 +94,25 @@ async function fetchFred(ids, key, fetchFn, startDate, ua) {
   }));
   return out;
 }
-module.exports = { FRED_ACTUAL, FRED_IDS, refKey, obsMap, resolve, applyFred, fetchFred, before, fmt };
+// output_type=4 = initial release only: each observation's realtime_start is the day it was first published. Soft-fail per series.
+const RELEASE_Q = '&output_type=4&realtime_start=1776-07-04&realtime_end=9999-12-31';
+async function fetchFredReleases(ids, key, fetchFn, startDate, ua) {
+  const out = {};
+  await Promise.all(ids.map(async id => {
+    try {
+      const u = 'https://api.stlouisfed.org/fred/series/observations?series_id=' + id + '&file_type=json&observation_start=' + startDate + RELEASE_Q + '&api_key=' + encodeURIComponent(key);
+      const r = await fetchFn(u, { headers: { 'User-Agent': ua || 'shwoop-brief' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(); if (!j || !Array.isArray(j.observations)) throw new Error('no observations');
+      out[id] = j;
+    } catch (e) { /* soft: no release dates for this series */ }
+  }));
+  return out;
+}
+// Release-date json -> same keys as obsMap, value = realtime_start (YYYY-MM-DD).
+function releaseMap(json, per) {
+  const out = {};
+  for (const o of (json && json.observations) || []) if (/^\d{4}-\d{2}-\d{2}$/.test(o.date) && /^\d{4}-\d{2}-\d{2}$/.test(o.realtime_start || '')) out[per === 'week' ? o.date : o.date.slice(0, 7)] = o.realtime_start;
+  return out;
+}
+module.exports = { FRED_HISTORY_EXTRA, HISTORY_IDS, fetchFredReleases, releaseMap, FRED_ACTUAL, FRED_IDS, refKey, obsMap, resolve, applyFred, fetchFred, before, fmt };
